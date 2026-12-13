@@ -16,14 +16,14 @@ export default function GlobalError({
     <html lang="en" suppressHydrationWarning>
       <head>
         <ThemeScript />
-        <title>Something went wrong · Rensaar reference app</title>
+        <title>App not loaded · Rensaar reference app</title>
       </head>
       <body>
         <Container className="grid gap-4 py-8">
-          <Heading level={1}>Something went wrong</Heading>
-          <Alert tone="error" title="The app couldn't load.">
-            Try again. If it keeps happening, quote this reference:{" "}
-            <code>{error.digest ?? "none"}</code>.
+          <Heading level={1}>App not loaded</Heading>
+          <Alert tone="error">
+            The app could not be loaded. Try again. If the error happens again,
+            quote this reference: <code>{error.digest ?? "none"}</code>.
           </Alert>
           <div>
             <Button variant="primary" onClick={() => retry()}>

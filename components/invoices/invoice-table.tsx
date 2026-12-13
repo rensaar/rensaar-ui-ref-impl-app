@@ -71,7 +71,7 @@ function summarise(
   if (!refused.length) return { tone: "success", text: head };
   return {
     tone: "warning",
-    text: `${head} ${String(refused.length)} left as they were: ${refused[0]!.reason}`,
+    text: `${head} ${String(refused.length)} not changed. ${refused[0]!.reason}`,
   };
 }
 
@@ -150,7 +150,7 @@ export function InvoiceTable({
         icon={FileSearch}
         titleLevel={2}
         title="No invoices here"
-        description="No invoice has this status. Choose another status, or make a new invoice."
+        description="No invoice has this status. Choose another status, or create a new invoice."
         action={
           <Button asChild>
             <Link href="/invoices/new">New invoice</Link>
@@ -310,8 +310,8 @@ export function InvoiceTable({
             Delete {deletable} draft {deletable === 1 ? "invoice" : "invoices"}?
           </DialogTitle>
           <DialogDescription>
-            Only drafts are deleted; issued invoices stay, because they are tax
-            documents. This can’t be undone.
+            Only drafts are deleted. Issued invoices are tax documents and stay.
+            This cannot be undone.
           </DialogDescription>
           <DialogActions>
             <DialogClose asChild>

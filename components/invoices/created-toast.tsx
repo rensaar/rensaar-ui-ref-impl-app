@@ -18,7 +18,7 @@ export function CreatedToast({ id }: { id: string }) {
         if (!open) router.replace(path as Route, { scroll: false });
       }}
     >
-      Draft {id} saved.
+      Draft {id} has been saved.
     </Toast>
   );
 }
