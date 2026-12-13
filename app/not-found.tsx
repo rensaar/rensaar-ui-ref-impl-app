@@ -16,9 +16,14 @@ export default function NotFound() {
           title="Page not found"
           description="The address may be mistyped, or the page has moved."
           action={
-            <Button asChild variant="primary">
-              <Link href="/">Go to the dashboard</Link>
-            </Button>
+            <div className="flex flex-wrap justify-center gap-3">
+              <Button asChild variant="primary">
+                <Link href="/dashboard">Go to the dashboard</Link>
+              </Button>
+              <Button asChild variant="secondary">
+                <Link href="/">Go to the home page</Link>
+              </Button>
+            </div>
           }
         />
       </main>

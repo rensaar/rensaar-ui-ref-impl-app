@@ -6,7 +6,7 @@ test.describe("loading and errors", () => {
   test("the invoices list streams behind a skeleton on navigation", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/dashboard");
     await openNav(page);
     await instant(page, async () => {
       await page
