@@ -1,2 +1,2 @@
-# Written by pnpm in its own style; Renovate and pnpm rewrite it on every update.
+# Written by pnpm in its own style; pnpm rewrites it on every install.
 pnpm-lock.yaml

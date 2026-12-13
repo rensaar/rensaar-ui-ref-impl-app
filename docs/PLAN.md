@@ -150,7 +150,7 @@ streaming, forms, preventing flash before hydration).
     experimental; if it proves flaky, it stays out of CI and I say so).
 - **Lint, typecheck, format check, build** in CI.
 
-## 6. CI, Renovate, deploy
+## 6. CI and deploy
 
 - **GitHub Actions** (`ci.yml`): install with `NPM_TOKEN` from a repository
   secret, named in the runner's `~/.npmrc` (pnpm ignores `${NPM_TOKEN}` in
@@ -158,10 +158,6 @@ streaming, forms, preventing flash before hydration).
   path SolarLayout apps use. Then lint, typecheck, format check, build,
   Playwright (browsers cached), report uploaded on failure. Actions pinned to
   commit SHAs, as in the library.
-- **Renovate** (`renovate.json`): `@rensaar/*` updated at once and
-  automerged when CI passes (that is the smoke test working); other
-  dependencies grouped weekly; it reads the registry through a host rule
-  using an encrypted `NPM_TOKEN`.
 - **Vercel**: `NPM_TOKEN` as an environment variable; preview per pull
   request, production on `main`. Not linked without your yes. The install
   needs the token named in a user-level `.npmrc` there too (finding 10).
@@ -187,7 +183,7 @@ app/
 components/                compositions of @rensaar/ui (sidebar, figures, invoice list and table)
 lib/                       Zod validation, URL search params, formatting
 e2e/                       Playwright specs (pages, states, flows) with axe
-.github/workflows/ci.yml  renovate.json  .npmrc  .nvmrc
+.github/workflows/ci.yml  .npmrc  .nvmrc
 README.md  CLAUDE.md  AGENTS.md  docs/ (PLAN, ARCHITECTURE, DEVELOPMENT)
 ```
 
@@ -217,21 +213,22 @@ the workarounds.
 **Status (13 Dec 2026):** `@rensaar/ui` 1.1.0 fixed 1, 2, 3, 5 and 6; 1.1.1
 finished 9 (1.1.0 only stopped the drawn box taking the click: the input was
 still clipped to 1px, so the label took it). The app's workarounds for all of
-them are gone. 4 and 7 are design system questions, open in #6. 8 was
-withdrawn.
+them are gone. 10 (the token line in the app's `.npmrc`) is fixed in the
+library's docs, ADR 0008. 4 and 7 are design system questions, open in #6. 8
+was withdrawn.
 
-| #   | Finding                                                                                                                                                                                                                                                                          | Kind      | Issue group |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ----------- |
-| 1   | README's Next.js step uses `@tailwindcss/postcss`; Next 16.5 and `create-next-app` use the Turbopack loader `@tailwindcss/turbopack` in `next.config.ts`. The smoke test checks only PostCSS.                                                                                    | docs/test | A           |
-| 2   | README's install step doesn't add `lucide-react`, which `SidebarLink`, `EmptyState` and `Icon` take.                                                                                                                                                                             | docs      | A           |
-| 3   | `Combobox`, `MultiCombobox`, `DatePicker`, `DateRangePicker` can't be used in a plain `<form>`: `name` lands on the visible text input, so the form submits the label or formatted date.                                                                                         | bug       | B           |
-| 4   | No skip link in the App shell; the design system is silent.                                                                                                                                                                                                                      | DS call   | D           |
-| 5   | `EmptyState`'s `titleLevel` stops at 2: a page that is only an empty state (a 404) can't make it its `h1`.                                                                                                                                                                       | API       | C           |
-| 6   | `PagePrevious`/`PageNext` ignore `asChild` (their children are replaced by the chevron), so they can't wrap a router `Link`.                                                                                                                                                     | bug       | C           |
-| 7   | The design system has no small-screen pattern for tabular records: `table-min-width` (480px) makes every table scroll sideways on a 360px phone. The app uses a list on phones.                                                                                                  | DS call   | D           |
-| 8   | ~~`THEME_STORAGE_KEY` isn't exported.~~ It is (`@rensaar/ui/theme-provider`); withdrawn.                                                                                                                                                                                         | —         | —           |
-| 9   | `Checkbox` / `TableSelectCell`: the decorative box (`aria-hidden` span) sits over the input and takes the pointer events, so `locator.check()` in Playwright never lands. Add `pointer-events-none`.                                                                             | bug       | C           |
-| 10  | README and ARCHITECTURE §11 put `//npm.pkg.github.com/:_authToken=${NPM_TOKEN}` in the app's `.npmrc`. pnpm ignores `${…}` there (a cloned repo could send the token elsewhere), so installs and CI get 401. It belongs in `~/.npmrc` (or CI's), as PACKAGE-ACCESS already does. | docs      | new         |
+| #   | Finding                                                                                                                                                                                                                                                                          | Kind      | Issue group      |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ---------------- |
+| 1   | README's Next.js step uses `@tailwindcss/postcss`; Next 16.5 and `create-next-app` use the Turbopack loader `@tailwindcss/turbopack` in `next.config.ts`. The smoke test checks only PostCSS.                                                                                    | docs/test | A                |
+| 2   | README's install step doesn't add `lucide-react`, which `SidebarLink`, `EmptyState` and `Icon` take.                                                                                                                                                                             | docs      | A                |
+| 3   | `Combobox`, `MultiCombobox`, `DatePicker`, `DateRangePicker` can't be used in a plain `<form>`: `name` lands on the visible text input, so the form submits the label or formatted date.                                                                                         | bug       | B                |
+| 4   | No skip link in the App shell; the design system is silent.                                                                                                                                                                                                                      | DS call   | D                |
+| 5   | `EmptyState`'s `titleLevel` stops at 2: a page that is only an empty state (a 404) can't make it its `h1`.                                                                                                                                                                       | API       | C                |
+| 6   | `PagePrevious`/`PageNext` ignore `asChild` (their children are replaced by the chevron), so they can't wrap a router `Link`.                                                                                                                                                     | bug       | C                |
+| 7   | The design system has no small-screen pattern for tabular records: `table-min-width` (480px) makes every table scroll sideways on a 360px phone. The app uses a list on phones.                                                                                                  | DS call   | D                |
+| 8   | ~~`THEME_STORAGE_KEY` isn't exported.~~ It is (`@rensaar/ui/theme-provider`); withdrawn.                                                                                                                                                                                         | —         | —                |
+| 9   | `Checkbox` / `TableSelectCell`: the decorative box (`aria-hidden` span) sits over the input and takes the pointer events, so `locator.check()` in Playwright never lands. Add `pointer-events-none`.                                                                             | bug       | C                |
+| 10  | README and ARCHITECTURE §11 put `//npm.pkg.github.com/:_authToken=${NPM_TOKEN}` in the app's `.npmrc`. pnpm ignores `${…}` there (a cloned repo could send the token elsewhere), so installs and CI get 401. It belongs in `~/.npmrc` (or CI's), as PACKAGE-ACCESS already does. | docs      | fixed (ADR 0008) |
 
 Also for the library, not app-facing: `ci.yml` uses action tags while
 `release.yml` pins SHAs (added to issue #2).
@@ -256,16 +253,21 @@ Decided 13 Dec 2026: 1, 2 and 3 as recommended. 4 is open until CI is pushed.
 4. **GitHub and Vercel steps you'd do (or approve):** add the `NPM_TOKEN`
    repository secret (a classic `read:packages` token; for now yours, later
    the machine account from §11.2), give this repo read access to both
-   packages, install Renovate on the repo, and later the Vercel project.
+   packages, and later the Vercel project.
 5. **Release age:** pnpm refuses versions under a day old. The app has an
    exact-version exception for each release (`@rensaar/tokens@1.0.0`,
    `@rensaar/ui@1.1.1`), added on its release day.
    Should the app keep a standing exception for `@rensaar/*` (our own
-   packages; Renovate can then test a release the same day), or wait a day
+   packages; a release can then be tested in the app the same day), or wait a day
    after each release?
 6. **Skip link** (finding 4): add one to the design system's App shell?
 7. **Phone layout for tables** (finding 7): adopt the app's list as a design
    system pattern, or another?
+8. **Renovate: not used** (decided 13 Dec 2026). Not worth it for a
+   reference app. After each `@rensaar/*` release the app is moved to it by
+   hand, on a branch, and its CI is the smoke test (DEVELOPMENT "Upgrading").
+   This overrides the build prompt and ARCHITECTURE §13, which asked for
+   Renovate here.
 
 ## 10. Order of work
 
@@ -274,7 +276,7 @@ Decided 13 Dec 2026: 1, 2 and 3 as recommended. 4 is open until CI is pushed.
 2. Data layer and Server Actions; dashboard, table, detail, form, dialogs,
    settings; loading, error and not-found states.
 3. Playwright + axe at three widths, both themes.
-4. CI, Renovate, README, `CLAUDE.md`.
+4. CI, README, `CLAUDE.md` (Renovate dropped: §9, decision 8).
 5. The `rensaar-ui` README and smoke-test fixes, on their own branch.
 6. All checks green locally; commits on `phase-6/reference-app`; then I ask
    before pushing anything or creating the Vercel project.

@@ -2,8 +2,8 @@ name: CI
 
 # The checks, and the release smoke test: installing @rensaar/* from GitHub
 # Packages with a token secret, as an app in another organisation would
-# (rensaar-ui ARCHITECTURE §11.2). Renovate's pull requests for a new
-# @rensaar/* release run this too.
+# (rensaar-ui ARCHITECTURE §11.2). The pull request that moves the app to a
+# new @rensaar/* release runs this too.
 on:
   push:
     branches: [main]
