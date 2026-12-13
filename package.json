@@ -1,0 +1,49 @@
+{
+  "name": "rensaar-ui-ref-impl-app",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The reference implementation of a Rensaar web app, and the release smoke test for @rensaar/ui.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "packageManager": "pnpm@12.5.1",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "next typegen && tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:e2e": "playwright test",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@rensaar/tokens": "^1.0.0",
+    "@rensaar/ui": "^1.0.0",
+    "lucide-react": "1.90.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@next/playwright": "16.5.1",
+    "@playwright/test": "1.66.0",
+    "@tailwindcss/turbopack": "4.3.5",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "babel-plugin-react-compiler": "1.0.0",
+    "eslint": "10.17.0",
+    "eslint-config-next": "16.5.1",
+    "prettier": "3.10.2",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

@@ -20,20 +20,20 @@ in `node_modules/next/dist/docs`.
 
 ## 2. Stack (versions checked on 13 Dec 2026)
 
-| Piece                | Version                       | Note                                                                                                                                                             |
-| -------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Next.js              | 16.5.1                        | App Router, Turbopack, `cacheComponents`, `partialPrefetching`, `typedRoutes`, React Compiler                                                                    |
-| React                | 19.3.1                        |                                                                                                                                                                  |
-| `@rensaar/ui`        | `^1.0.0`                      | from GitHub Packages, never a workspace link or `file:` path                                                                                                     |
-| `@rensaar/tokens`    | `^1.0.0`                      | same                                                                                                                                                             |
-| Tailwind CSS         | 4.3.5 + `@tailwindcss/turbopack` | Next 16.5's default (see §8, a README fix)                                                                                                                    |
-| `lucide-react`       | the library's version         | the icons `SidebarLink` and `EmptyState` take (see §8)                                                                                                           |
-| TypeScript           | 6.0.3                         | TS 7 is out, but Next.js still needs TypeScript's JS API; same as the library                                                                                    |
-| Zod                  | 4.6.7                         | Server Action validation                                                                                                                                         |
-| ESLint               | 10 + `eslint-config-next` 16.5.1 | core-web-vitals and TypeScript configs (includes `jsx-a11y`)                                                                                                  |
-| Prettier             | 3.10.2                        |                                                                                                                                                                  |
-| Playwright           | 1.66.0 + `@axe-core/playwright` 4.14.1 + `@next/playwright` 16.5.1 | e2e, axe, instant-navigation checks                                                                                |
-| Node / pnpm          | 26 / 12.5.1                   | same as the library                                                                                                                                              |
+| Piece             | Version                                                            | Note                                                                                          |
+| ----------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| Next.js           | 16.5.1                                                             | App Router, Turbopack, `cacheComponents`, `partialPrefetching`, `typedRoutes`, React Compiler |
+| React             | 19.3.1                                                             |                                                                                               |
+| `@rensaar/ui`     | `^1.0.0`                                                           | from GitHub Packages, never a workspace link or `file:` path                                  |
+| `@rensaar/tokens` | `^1.0.0`                                                           | same                                                                                          |
+| Tailwind CSS      | 4.3.5 + `@tailwindcss/turbopack`                                   | Next 16.5's default (see §8, a README fix)                                                    |
+| `lucide-react`    | the library's version                                              | the icons `SidebarLink` and `EmptyState` take (see §8)                                        |
+| TypeScript        | 6.0.3                                                              | TS 7 is out, but Next.js still needs TypeScript's JS API; same as the library                 |
+| Zod               | 4.6.7                                                              | Server Action validation                                                                      |
+| ESLint            | 10 + `eslint-config-next` 16.5.1                                   | core-web-vitals and TypeScript configs (includes `jsx-a11y`)                                  |
+| Prettier          | 3.10.2                                                             |                                                                                               |
+| Playwright        | 1.66.0 + `@axe-core/playwright` 4.14.1 + `@next/playwright` 16.5.1 | e2e, axe, instant-navigation checks                                                           |
+| Node / pnpm       | 26 / 12.5.1                                                        | same as the library                                                                           |
 
 No other runtime dependencies: no state library, no form library, no data
 fetching library. The point is to show what the platform and `@rensaar/ui`
@@ -52,14 +52,14 @@ says an app with several sections uses the App shell and **never** also the top
 App shell (DS 1.8), and the design system wins. `Nav` is not used here.
 **Decision needed: §9, question 1.**
 
-| Route                  | Shows                                                                                                                                                                                                            |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                    | **Dashboard.** Figure cards (`Card` + `Amount`, Indian grouping): billed, received, outstanding, overdue. A recent-invoices table. Each card group streams in its own `<Suspense>` with a `Skeleton` that has the same shape. |
-| `/invoices`            | **Data table.** Sortable columns (`TableSortHeader`), row selection (`TableSelectCell`), `BulkBar` (mark as paid, delete), status `Tag`s, `NumCell`, `Pagination`, a `Menu` (export), `EmptyState` when a filter matches nothing. Sort, page and filter live in the URL (`searchParams`), so they survive reload and share. |
-| `/invoices/[id]`       | **Detail.** Breadcrumb, tabs (Details / Line items / History), actions. Unknown id → `notFound()` → the segment's `not-found.tsx`.                                                                           |
-| `/invoices/new`        | **Form with every field.** `Input`, `Textarea`, `Select`, `Combobox`, `MultiCombobox`, `NumberInput` (₹ unit), `DatePicker`, `DateRangePicker`, `RadioGroup`, `SegmentedControl`, `Checkbox`, `Switch`, `DropZone` + `FileList`, a `Stepper` over three steps. Server Action + Zod; errors per field (`aria-invalid`, `FieldError`) and an `Alert` summary that takes focus; pending state on submit; a success `Toast`. Works before hydration (progressive enhancement). |
-| dialog flow            | From `/invoices`: select rows → **Delete** → `Dialog` confirming with a `danger` button (the only place it is allowed) → Server Action → rows go (optimistic) → `Toast` with the count. Also "Send reminder": a `Dialog` holding a short form (recipient, message), with validation errors inside the dialog. |
-| `/settings`            | **Settings.** Theme as a `SegmentedControl` (Light / Dark / System) through `useTheme()`; notification `Switch`es; `Tabs`; a `Drawer` for an "advanced" panel.                                                 |
+| Route            | Shows                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`              | **Dashboard.** Figure cards (`Card` + `Amount`, Indian grouping): billed, received, outstanding, overdue. A recent-invoices table. Each card group streams in its own `<Suspense>` with a `Skeleton` that has the same shape.                                                                                                                                                                                                                                              |
+| `/invoices`      | **Data table.** Sortable columns (`TableSortHeader`), row selection (`TableSelectCell`), `BulkBar` (mark as paid, delete), status `Tag`s, `NumCell`, `Pagination`, a `Menu` (export), `EmptyState` when a filter matches nothing. Sort, page and filter live in the URL (`searchParams`), so they survive reload and share.                                                                                                                                                |
+| `/invoices/[id]` | **Detail.** Breadcrumb, tabs (Details / Line items / History), actions. Unknown id → `notFound()` → the segment's `not-found.tsx`.                                                                                                                                                                                                                                                                                                                                         |
+| `/invoices/new`  | **Form with every field.** `Input`, `Textarea`, `Select`, `Combobox`, `MultiCombobox`, `NumberInput` (₹ unit), `DatePicker`, `DateRangePicker`, `RadioGroup`, `SegmentedControl`, `Checkbox`, `Switch`, `DropZone` + `FileList`, a `Stepper` over three steps. Server Action + Zod; errors per field (`aria-invalid`, `FieldError`) and an `Alert` summary that takes focus; pending state on submit; a success `Toast`. Works before hydration (progressive enhancement). |
+| dialog flow      | From `/invoices`: select rows → **Delete** → `Dialog` confirming with a `danger` button (the only place it is allowed) → Server Action → rows go (optimistic) → `Toast` with the count. Also "Send reminder": a `Dialog` holding a short form (recipient, message), with validation errors inside the dialog.                                                                                                                                                              |
+| `/settings`      | **Settings.** Theme as a `SegmentedControl` (Light / Dark / System) through `useTheme()`; notification `Switch`es; `Tabs`; a `Drawer` for an "advanced" panel.                                                                                                                                                                                                                                                                                                             |
 
 ## 4. Next.js practices it demonstrates
 
@@ -67,6 +67,7 @@ Each from the Next.js 16.5 docs (production checklist, error handling,
 streaming, forms, preventing flash before hydration).
 
 **Rendering and data**
+
 - Server Components by default; `"use client"` only at the leaves that need
   the browser (the sidebar's current link, the table's selection, forms,
   dialogs, the theme control). Client components get only the props they use.
@@ -84,6 +85,7 @@ streaming, forms, preventing flash before hydration).
   `BreadcrumbLink` and `PageLink` take `asChild` for it.
 
 **Loading, errors, not found**
+
 - `loading.tsx` per section, built from `Skeleton`s matching the page, plus
   finer `<Suspense>` boundaries inside pages.
 - `error.tsx` per section (a Client Component with `Alert` and a **Try again**
@@ -97,6 +99,7 @@ streaming, forms, preventing flash before hydration).
   Server Actions as values, not thrown.
 
 **Forms and mutations**
+
 - Server Actions with Zod validation on the server; `useActionState` for
   errors and pending state; `useOptimistic` for the bulk actions; the form
   works without JavaScript.
@@ -104,11 +107,13 @@ streaming, forms, preventing flash before hydration).
   the app, but the shape is the one a real app keeps).
 
 **Theme without a flash**
+
 - The library's `ThemeScript` in `<head>` (an inline script reading the saved
   choice, which is what the Next.js guide recommends) and `ThemeProvider`, as
   the README says. `suppressHydrationWarning` on `<html>` only.
 
 **Metadata, accessibility, quality**
+
 - Metadata API: a title template (`%s · Rensaar reference`), descriptions,
   `viewport` theme colours from the tokens, `robots` set to no-index (it is a
   demo).
@@ -192,21 +197,23 @@ The README's "Getting started" and `CLAUDE.md` both link the library's
 [`RELEASING.md`](https://github.com/rensaar/rensaar-ui/blob/main/docs/RELEASING.md)
 (this app is the release smoke test), rather than repeating them.
 
-## 8. Changes this needs in `rensaar-ui` (README is the contract)
+## 8. Library findings (one release fixes them all)
 
-Found while scaffolding; each goes on a branch there, with a changeset where a
-package changes (these are docs only, so no changeset):
+Every problem the app finds in `rensaar-ui` goes here. They are fixed together
+on one branch there and shipped in one release (1.1.0 if any adds behaviour);
+the app then moves to it and drops any workaround. Updated as the build goes.
 
-1. **Tailwind on Next.js 16.5:** the README's Next.js step uses
-   `@tailwindcss/postcss`. Next 16.5 and `create-next-app` now use the
-   Turbopack loader `@tailwindcss/turbopack` in `next.config.ts`; PostCSS is
-   for webpack or Rspack builds. Update the README, and the smoke test's
-   Next.js app, to the Turbopack loader.
-2. **Icons:** `SidebarLink`, `EmptyState` and `Icon` take Lucide icons, but the
-   README's install step doesn't add `lucide-react`. Add it.
+| #   | Finding                                                                                                                                                                                                                                  | Kind              | Fix                                                                                                                                                              |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | README's Next.js Tailwind step uses `@tailwindcss/postcss`; Next 16.5 and `create-next-app` use the Turbopack loader `@tailwindcss/turbopack` in `next.config.ts` (PostCSS is for webpack/Rspack builds). The smoke test checks PostCSS. | docs, test        | README and the smoke test's Next.js app use the Turbopack loader; PostCSS kept as the webpack/Rspack note.                                                       |
+| 2   | README's install step doesn't add `lucide-react`, which `SidebarLink`, `EmptyState` and `Icon` take.                                                                                                                                     | docs              | Add it to step 3.                                                                                                                                                |
+| 3   | `Combobox`, `MultiCombobox`, `DatePicker` and `DateRangePicker` can't be used in a plain `<form>`: a `name` lands on the visible text input, so the form submits the label or the formatted date, not the value.                         | bug (forms)       | With `name`, render hidden input(s) carrying the value (option `value`; ISO `YYYY-MM-DD`; range as `name` + `-start`/`-end` or two names). Test with `FormData`. |
+| 5   | `EmptyState`'s `titleLevel` stops at 2, so a page that is only an empty state (a 404) can't make it its `h1`.                                                                                                                            | API gap           | Allow `titleLevel={1}`; the look stays `heading-5`.                                                                                                              |
+| 4   | No skip link in the App shell. The `nav`/`main` landmarks satisfy WCAG 2.4.1, but keyboard users without a screen reader must tab through the sidebar on every page. The design system is silent.                                        | a11y (brand call) | Ask first: its look is a design-system decision.                                                                                                                 |
 
-Anything else the build turns up goes the same way and is listed in the final
-report.
+Not library problems, noted: Next's ESLint plugins declare peers up to ESLint
+9 while `create-next-app` installs ESLint 10 (upstream); pnpm's one-day
+release age blocks installing a version on its release day (see §9).
 
 ## 9. Decisions
 
@@ -225,6 +232,12 @@ Decided 13 Dec 2026: 1, 2 and 3 as recommended. 4 is open until CI is pushed.
    repository secret (a classic `read:packages` token; for now yours, later
    the machine account from §11.2), give this repo read access to both
    packages, install Renovate on the repo, and later the Vercel project.
+5. **Release age:** pnpm refuses versions under a day old. The app has an
+   exact-version exception for `@rensaar/*@1.0.0` (added on release day).
+   Should the app keep a standing exception for `@rensaar/*` (our own
+   packages; Renovate can then test a release the same day), or wait a day
+   after each release?
+6. **Skip link** (finding 4): add one to the design system's App shell?
 
 ## 10. Order of work
 
