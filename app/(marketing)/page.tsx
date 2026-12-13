@@ -34,21 +34,21 @@ export const metadata: Metadata = {
 const FIGURES = [
   { name: "Billed", counts: "Every invoice sent this year, tax included" },
   { name: "Received", counts: "Invoices marked paid" },
-  { name: "Outstanding", counts: "Sent and not yet due" },
+  { name: "Outstanding", counts: "Sent and not yet paid, overdue included" },
   { name: "Overdue", counts: "Past the due date and unpaid" },
 ] as const;
 
 const FEATURES = [
   {
-    title: "GST done right",
-    body: "Enter the amount before tax and pick the rate. Choose within the state or between states, and the invoice carries CGST and SGST, or IGST.",
+    title: "CGST, SGST or IGST",
+    body: "Enter the amount before tax and choose the rate. A supply within the state carries CGST and SGST; a supply between states carries IGST.",
   },
   {
     title: "Reminders in one step",
     body: "Overdue invoices stand out on the dashboard. Send a reminder from the invoice, to the address you choose and with your own message.",
   },
   {
-    title: "Every invoice, found fast",
+    title: "Filters and batch actions",
     body: "Filter by status, sort by date or amount, and mark a batch as paid at once. A filtered list keeps its link, so you can share it.",
   },
 ] as const;
@@ -56,31 +56,31 @@ const FEATURES = [
 const STEPS = [
   {
     title: "Create",
-    body: "Client, project, amount, GST and due date. Attach timesheets as PDF or images, and copy in up to four people.",
+    body: "Client, project, amount, GST and due date. Attach timesheets as PDF or images, and copy in up to 4 people.",
   },
   {
     title: "Send",
-    body: "A sent invoice is a tax document: it can't be deleted, only paid. Drafts stay yours to change.",
+    body: "A sent invoice is a tax document. It cannot be deleted, only marked paid. Drafts can be deleted until they are sent.",
   },
   {
     title: "Get paid",
-    body: "Mark it paid when the money arrives. Received and outstanding update at once.",
+    body: "Mark it paid when the money arrives. The received and outstanding figures update at once.",
   },
 ] as const;
 
 const QUESTIONS = [
   {
-    q: "Can I change an invoice after sending it?",
-    a: "No. Once sent it's a tax document. Mark it paid, or issue a new one.",
+    q: "Changing a sent invoice",
+    a: "A sent invoice is a tax document and cannot be changed. Mark it paid, or issue a new one.",
   },
   {
-    q: "Does it work on my phone?",
-    a: "Yes. Every screen has a phone layout, and invoice lists turn into cards.",
+    q: "Phones",
+    a: "Each screen has a phone layout, and invoice lists become cards.",
   },
-  { q: "What does it cost?", a: "[PRICE AND PLANS]" },
+  { q: "Price", a: "[PRICE AND PLANS]" },
   {
-    q: "Can I try it first?",
-    a: "Yes. The app opens with sample invoices, so you can try every step before you add your own.",
+    q: "Trying it first",
+    a: "The app opens with sample invoices, so each step can be tried before you add your own.",
   },
 ] as const;
 
@@ -104,9 +104,9 @@ export default function LandingPage() {
           <span className="block">Paid on time.</span>
         </Heading>
         <Text variant="body-lg" tone="muted" className="max-w-tablet">
-          Rensaar Invoicing makes GST-ready invoices, keeps track of what&apos;s
-          due, and reminds clients who are late. Built for freelancers, studios
-          and small firms in India.
+          Rensaar Invoicing makes GST-ready invoices, tracks what is due and
+          sends reminders to clients who pay late. It is built for freelancers,
+          studios and small firms in India.
         </Text>
         <div className="flex flex-wrap gap-3">
           <Button asChild variant="primary">
@@ -153,7 +153,7 @@ export default function LandingPage() {
             </Table>
           </TableWrap>
           <Text variant="caption" tone="muted">
-            The dashboard works these out from your own invoices, in Indian
+            The dashboard shows these figures from your own invoices, in Indian
             grouping.
           </Text>
         </section>
@@ -166,7 +166,7 @@ export default function LandingPage() {
       >
         <Kicker>02 · Features</Kicker>
         <Heading level={2} id="features-heading">
-          Everything an invoice needs
+          Tax, reminders and filters
         </Heading>
         {/* Stacked on phones, the cards need room for their corner marks. */}
         <Grid className="gap-y-6">
@@ -188,7 +188,7 @@ export default function LandingPage() {
       >
         <Kicker>03 · How it works</Kicker>
         <Heading level={2} id="how-heading">
-          From draft to paid in three steps
+          From draft to paid in 3 steps
         </Heading>
         <Grid asChild>
           <ol>
@@ -216,19 +216,19 @@ export default function LandingPage() {
             now saves them.]”
           </blockquote>
           <figcaption className={textVariants({ tone: "muted" })}>
-            — [Name], [role], [company]
+            [Name], [role], [company]
           </figcaption>
         </figure>
       </section>
 
       <section
-        id="questions"
-        aria-labelledby="questions-heading"
+        id="details"
+        aria-labelledby="details-heading"
         className="grid scroll-mt-8 gap-4 pt-8"
       >
-        <Kicker>04 · Questions</Kicker>
-        <Heading level={2} id="questions-heading">
-          Questions people ask
+        <Kicker>04 · Details</Kicker>
+        <Heading level={2} id="details-heading">
+          Before you start
         </Heading>
         <Grid>
           {QUESTIONS.map((item) => (
@@ -254,7 +254,8 @@ export default function LandingPage() {
           Send your next invoice today
         </Heading>
         <Text tone="muted">
-          No setup. Open the dashboard and create your first invoice.
+          The app needs no setup. Open the dashboard and create your first
+          invoice.
         </Text>
         <Button asChild variant="primary">
           <Link href="/dashboard">Start invoicing</Link>

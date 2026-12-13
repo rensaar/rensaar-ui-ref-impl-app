@@ -44,7 +44,7 @@ test("bulk mark paid changes payable invoices and explains the rest", async ({
   await expect(bar).toContainText("2 selected");
   await bar.getByRole("button", { name: /Mark paid/ }).click();
   await expect(
-    page.getByText(/^1 invoice marked paid\. 1 left as they were/),
+    page.getByText(/^1 invoice marked paid\. 1 not changed/),
   ).toBeVisible();
 
   await page.goto(`/invoices/${payable}`);
@@ -87,7 +87,7 @@ test("the reminder dialog validates on the server and confirms", async ({
   await dialog.getByRole("button", { name: "Send reminder" }).click();
   await expect(dialog).toBeHidden();
   await expect(
-    page.getByText("Reminder sent to accounts@example.com.", {
+    page.getByText("The reminder has been sent to accounts@example.com.", {
       exact: true,
     }),
   ).toBeVisible();
@@ -121,7 +121,9 @@ test("the new invoice form shows every error, then saves a draft", async ({
   await page.getByRole("button", { name: "Save draft" }).click();
 
   await expect(page).toHaveURL(/\/invoices\/INV-2026-\d{4}\?created=1$/);
-  await expect(page.getByText(/^Draft INV-2026-\d{4} saved\.$/)).toBeVisible();
+  await expect(
+    page.getByText(/^Draft INV-2026-\d{4} has been saved\.$/),
+  ).toBeVisible();
   await expect(page.getByText("₹ 4,82,500")).toBeVisible();
 });
 

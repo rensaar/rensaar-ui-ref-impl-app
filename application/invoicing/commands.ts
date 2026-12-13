@@ -94,7 +94,7 @@ export async function deleteDrafts(
     } else if (!canBeDeleted(found)) {
       result.refused.push({
         id: raw,
-        reason: `${raw} has been issued; cancel it with a credit note instead.`,
+        reason: `${raw} has been issued. Cancel it with a credit note instead.`,
       });
     } else {
       await deps.invoices.remove(found.id);

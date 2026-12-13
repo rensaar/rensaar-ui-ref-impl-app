@@ -12,7 +12,7 @@ export function ThemeSetting() {
       name="theme"
       value={theme}
       onValueChange={(v) => setTheme(v as ThemeChoice)}
-      help="System follows your device’s light or dark setting."
+      help="System follows the device’s light or dark setting."
     >
       <Radio value="system">System</Radio>
       <Radio value="light">Light</Radio>

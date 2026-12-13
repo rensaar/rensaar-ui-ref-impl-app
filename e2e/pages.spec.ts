@@ -26,7 +26,7 @@ for (const theme of ["light", "dark"] as const) {
       await expect(page).toHaveTitle(/^Rensaar Invoicing/);
       // The top Nav, never the sidebar: one pattern per screen.
       const nav = page.getByRole("navigation", { name: "Main" });
-      for (const name of ["Features", "How it works", "Questions"]) {
+      for (const name of ["Features", "How it works", "Details"]) {
         await expect(nav.getByRole("link", { name })).toBeVisible();
       }
       await expect(
