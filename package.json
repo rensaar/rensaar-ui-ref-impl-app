@@ -21,8 +21,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@rensaar/tokens": "^1.0.2",
-    "@rensaar/ui": "^1.3.0",
+    "@rensaar/tokens": "^1.0.4",
+    "@rensaar/ui": "^1.4.0",
     "lucide-react": "1.90.0",
     "next": "16.5.1",
     "react": "19.3.1",

@@ -7,8 +7,8 @@ import {
   NavLink,
   NavLinks,
   Text,
+  ThemeSwitch,
 } from "@rensaar/ui";
-import { ThemeSwitch } from "@/components/theme-switch";
 
 // The public pages: the top Nav bar and a footer, never the App shell. The
 // design system keeps the Nav for marketing pages and the App shell for an
