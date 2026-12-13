@@ -140,3 +140,23 @@ test("the theme choice persists and is applied before the first paint", async ({
   await page.getByText("Light", { exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
+
+test("the footer's theme switch sets the theme for the app too", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const footer = page.getByRole("contentinfo");
+  const themes = footer.getByRole("radiogroup", { name: "Theme" });
+  await expect(themes.getByRole("radio", { name: "System" })).toBeChecked();
+  // Each option is an icon; its word is there for screen readers.
+  await footer
+    .locator("label")
+    .filter({ has: page.getByRole("radio", { name: "Dark" }) })
+    .click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(themes.getByRole("radio", { name: "Dark" })).toBeChecked();
+  // The same choice shows on the Settings page.
+  await page.goto("/settings");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("radio", { name: "Dark" })).toBeChecked();
+});

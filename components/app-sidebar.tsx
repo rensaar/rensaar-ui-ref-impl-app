@@ -29,10 +29,10 @@ interface Section {
 
 const main: Section[] = [
   {
-    href: "/",
+    href: "/dashboard",
     label: "Dashboard",
     icon: LayoutDashboard,
-    match: (p) => p === "/",
+    match: (p) => p === "/dashboard",
   },
   {
     href: "/invoices",
@@ -96,8 +96,9 @@ function NavLinks({ sections }: { sections: Section[] }) {
 export function AppSidebar() {
   return (
     <Sidebar>
+      {/* The app's home is the dashboard; the landing page is outside the app. */}
       <SidebarBrand name="Rensaar" asChild>
-        <Link href="/" />
+        <Link href="/dashboard" />
       </SidebarBrand>
       <SidebarGroup>
         <NavLinks sections={main} />
