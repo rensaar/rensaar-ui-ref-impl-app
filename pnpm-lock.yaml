@@ -209,11 +209,11 @@ importers:
   .:
     dependencies:
       '@rensaar/tokens':
-        specifier: ^1.0.1
-        version: 1.0.1
+        specifier: ^1.0.2
+        version: 1.0.2
       '@rensaar/ui':
-        specifier: ^1.2.0
-        version: 1.2.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)
+        specifier: ^1.3.0
+        version: 1.3.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)
       lucide-react:
         specifier: 1.90.0
         version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
@@ -1488,12 +1488,12 @@ packages:
       react-dom:
         optional: true
 
-  '@rensaar/tokens@1.0.1':
-    resolution: {integrity: sha512-QA8o5CM4JdNgY5SBL5E3BPIv8XXqwI0y9pz2eayd1PCyXoxGc+BcW5bXbapuUunHxsOd6MqIhbOiJ+MNE4JjBg==, tarball: https://npm.pkg.github.com/download/@rensaar/tokens/1.0.1/6aebe60b77d37181abdc5dcf41a84087e46051d6}
+  '@rensaar/tokens@1.0.2':
+    resolution: {integrity: sha512-n4AmjSE9NdJ2UBuE05bg4Vlx9v7NoA2cnoQ+d3+dsZFrIeWWsgMgEE25RS4ZNN0INsQqFQefOrIlJZhNfRftNQ==, tarball: https://npm.pkg.github.com/download/@rensaar/tokens/1.0.2/bf97e8553ffcce38f2db4f4737d90c45946b84fb}
     engines: {node: '>=22.12.0'}
 
-  '@rensaar/ui@1.2.0':
-    resolution: {integrity: sha512-DCdZs6hU2/d9A7675vwL7s9yU9DeMSGhXvodG46+kmKod179VXS1t/diqA3uLFVmBl9AkkL/jMecKzrm6XXVow==, tarball: https://npm.pkg.github.com/download/@rensaar/ui/1.2.0/5e5243c32ccefbc821f979337847b052face8a38}
+  '@rensaar/ui@1.3.0':
+    resolution: {integrity: sha512-EvAEufLsmf3MLfoarae/AhVDwU8qS6aLLo18ySJG2ce9fTZ3Gg/WCfz/blevNFgA2JyAXUkSoSaH9S1SuAJFqw==, tarball: https://npm.pkg.github.com/download/@rensaar/ui/1.3.0/9d230dfe04389aca8ccd8b2bf43f638da2c7f94b}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       react: ^19.0.0
@@ -4585,12 +4585,12 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@rensaar/tokens@1.0.1': {}
+  '@rensaar/tokens@1.0.2': {}
 
-  '@rensaar/ui@1.2.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)':
+  '@rensaar/ui@1.3.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)':
     dependencies:
       '@daypicker/react': 10.0.2(@types/react@19.3.3)(react@19.3.1)
-      '@rensaar/tokens': 1.0.1
+      '@rensaar/tokens': 1.0.2
       class-variance-authority: 0.7.1
       clsx: 2.1.1
       date-fns: 4.4.0
