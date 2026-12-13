@@ -24,8 +24,8 @@ in `node_modules/next/dist/docs`.
 | ----------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
 | Next.js           | 16.5.1                                                             | App Router, Turbopack, `cacheComponents`, `partialPrefetching`, `typedRoutes`, React Compiler |
 | React             | 19.3.1                                                             |                                                                                               |
-| `@rensaar/ui`     | `^1.1.1`                                                           | from GitHub Packages, never a workspace link or `file:` path                                  |
-| `@rensaar/tokens` | `^1.0.0`                                                           | same                                                                                          |
+| `@rensaar/ui`     | `^1.2.0`                                                           | from GitHub Packages, never a workspace link or `file:` path                                  |
+| `@rensaar/tokens` | `^1.0.1`                                                           | same                                                                                          |
 | Tailwind CSS      | 4.3.5 + `@tailwindcss/turbopack`                                   | Next 16.5's default (see §8, a README fix)                                                    |
 | `lucide-react`    | the library's version                                              | the icons `SidebarLink` and `EmptyState` take (see §8)                                        |
 | TypeScript        | 6.0.3                                                              | TS 7 is out, but Next.js still needs TypeScript's JS API; same as the library                 |
@@ -212,20 +212,21 @@ the workarounds.
 
 **Status (13 Dec 2026):** `@rensaar/ui` 1.1.0 fixed 1, 2, 3, 5 and 6; 1.1.1
 finished 9 (1.1.0 only stopped the drawn box taking the click: the input was
-still clipped to 1px, so the label took it). The app's workarounds for all of
-them are gone. 10 (the token line in the app's `.npmrc`) is fixed in the
-library's docs, ADR 0008. 4 and 7 are design system questions, open in #6. 8
-was withdrawn.
+still clipped to 1px, so the label took it). 10 (the token line in the app's
+`.npmrc`) is fixed in the library's docs, ADR 0008. 4 and 7 were settled in
+#6 as design system 1.10 (a skip link in the App shell, and the Record list
+for an app's main collection on phones) and shipped in 1.2.0, which the app
+now uses. The app's workarounds for all of them are gone. 8 was withdrawn.
 
 | #   | Finding                                                                                                                                                                                                                                                                          | Kind      | Issue group      |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ---------------- |
 | 1   | README's Next.js step uses `@tailwindcss/postcss`; Next 16.5 and `create-next-app` use the Turbopack loader `@tailwindcss/turbopack` in `next.config.ts`. The smoke test checks only PostCSS.                                                                                    | docs/test | A                |
 | 2   | README's install step doesn't add `lucide-react`, which `SidebarLink`, `EmptyState` and `Icon` take.                                                                                                                                                                             | docs      | A                |
 | 3   | `Combobox`, `MultiCombobox`, `DatePicker`, `DateRangePicker` can't be used in a plain `<form>`: `name` lands on the visible text input, so the form submits the label or formatted date.                                                                                         | bug       | B                |
-| 4   | No skip link in the App shell; the design system is silent.                                                                                                                                                                                                                      | DS call   | D                |
+| 4   | No skip link in the App shell; the design system is silent.                                                                                                                                                                                                                      | DS call   | fixed (1.2.0)    |
 | 5   | `EmptyState`'s `titleLevel` stops at 2: a page that is only an empty state (a 404) can't make it its `h1`.                                                                                                                                                                       | API       | C                |
 | 6   | `PagePrevious`/`PageNext` ignore `asChild` (their children are replaced by the chevron), so they can't wrap a router `Link`.                                                                                                                                                     | bug       | C                |
-| 7   | The design system has no small-screen pattern for tabular records: `table-min-width` (480px) makes every table scroll sideways on a 360px phone. The app uses a list on phones.                                                                                                  | DS call   | D                |
+| 7   | The design system has no small-screen pattern for tabular records: `table-min-width` (480px) makes every table scroll sideways on a 360px phone. The app uses a list on phones.                                                                                                  | DS call   | fixed (1.2.0)    |
 | 8   | ~~`THEME_STORAGE_KEY` isn't exported.~~ It is (`@rensaar/ui/theme-provider`); withdrawn.                                                                                                                                                                                         | —         | —                |
 | 9   | `Checkbox` / `TableSelectCell`: the decorative box (`aria-hidden` span) sits over the input and takes the pointer events, so `locator.check()` in Playwright never lands. Add `pointer-events-none`.                                                                             | bug       | C                |
 | 10  | README and ARCHITECTURE §11 put `//npm.pkg.github.com/:_authToken=${NPM_TOKEN}` in the app's `.npmrc`. pnpm ignores `${…}` there (a cloned repo could send the token elsewhere), so installs and CI get 401. It belongs in `~/.npmrc` (or CI's), as PACKAGE-ACCESS already does. | docs      | fixed (ADR 0008) |
@@ -239,7 +240,7 @@ release age blocks installing a version on its release day (see §9).
 
 ## 9. Decisions
 
-Decided 13 Dec 2026: 1, 2 and 3 as recommended. 4 is open until CI is pushed.
+Decided 13 Dec 2026: 1, 2 and 3 as recommended; 6, 7 and 8 as written. 4 is open until CI is pushed.
 
 1. **Navigation:** App shell only, no top `Nav`, as the design system requires
    (recommended). Or should the app also show a marketing-style page with the
@@ -255,14 +256,16 @@ Decided 13 Dec 2026: 1, 2 and 3 as recommended. 4 is open until CI is pushed.
    the machine account from §11.2), give this repo read access to both
    packages, and later the Vercel project.
 5. **Release age:** pnpm refuses versions under a day old. The app has an
-   exact-version exception for each release (`@rensaar/tokens@1.0.0`,
-   `@rensaar/ui@1.1.1`), added on its release day.
+   exact-version exception for each release (`@rensaar/tokens@1.0.1`,
+   `@rensaar/ui@1.2.0`), added on its release day.
    Should the app keep a standing exception for `@rensaar/*` (our own
    packages; a release can then be tested in the app the same day), or wait a day
    after each release?
-6. **Skip link** (finding 4): add one to the design system's App shell?
-7. **Phone layout for tables** (finding 7): adopt the app's list as a design
-   system pattern, or another?
+6. **Skip link** (finding 4): yes, decided 13 Dec 2026; design system 1.10,
+   `@rensaar/ui` 1.2.0 (`AppShell` renders it).
+7. **Phone layout for tables** (finding 7): the app's list, adopted as the
+   design system's Record list (1.10) for an app's main collection below
+   600px; `RecordList` in `@rensaar/ui` 1.2.0. Smaller tables keep scrolling.
 8. **Renovate: not used** (decided 13 Dec 2026). Not worth it for a
    reference app. After each `@rensaar/*` release the app is moved to it by
    hand, on a branch, and its CI is the smoke test (DEVELOPMENT "Upgrading").

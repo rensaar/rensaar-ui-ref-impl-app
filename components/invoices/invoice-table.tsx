@@ -20,6 +20,8 @@ import {
   EmptyState,
   Icon,
   NumCell,
+  RecordList,
+  RecordSelect,
   Table,
   TableBody,
   TableCell,
@@ -45,7 +47,7 @@ import {
 import { formatDate } from "@/lib/format";
 import { invoiceSearch } from "@/lib/search";
 import { StatusTag } from "../status-tag";
-import { InvoiceRow, InvoiceRows } from "./invoice-rows";
+import { InvoiceRecord } from "./invoice-rows";
 
 type Change = { kind: "paid" | "deleted"; ids: string[] };
 
@@ -203,7 +205,7 @@ export function InvoiceTable({
         </BulkBar>
       </div>
 
-      {/* Phones: a list (see InvoiceRows). Tablet and up: the table. */}
+      {/* Phones: a Record list. Tablet and up: the table. */}
       <div className="tablet:hidden">
         <div className="py-2">
           <Checkbox
@@ -216,24 +218,23 @@ export function InvoiceTable({
             Select all on this page
           </Checkbox>
         </div>
-        <InvoiceRows label="Invoices">
+        <RecordList aria-label="Invoices">
           {optimistic.map((r) => (
-            <InvoiceRow
+            <InvoiceRecord
               key={r.id}
               invoice={r}
               date="due"
               selected={chosen.includes(r.id)}
-              leading={
-                <Checkbox
+              select={
+                <RecordSelect
+                  label={`Select ${r.id}`}
                   checked={chosen.includes(r.id)}
                   onCheckedChange={toggle(r.id)}
-                >
-                  <span className="sr-only">Select {r.id}</span>
-                </Checkbox>
+                />
               }
             />
           ))}
-        </InvoiceRows>
+        </RecordList>
       </div>
 
       <TableWrap label="Invoices" className="hidden tablet:block">
