@@ -227,17 +227,17 @@ now uses. The app's workarounds for all of them are gone. 8 was withdrawn.
 link on pages with the top Nav, rensaar-ui#27) is design system 1.13,
 shipped in 1.5.0 as `SkipLink`, which the marketing layout now starts with.
 
-| #   | Finding                                                                                                                                                                                                                                                                                                                  | Kind      | Issue group      |
+| #   | Finding                                                                                                                                                                                                                                                                                                                  | Kind      | Status           |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- | ---------------- |
-| 1   | README's Next.js step uses `@tailwindcss/postcss`; Next 16.5 and `create-next-app` use the Turbopack loader `@tailwindcss/turbopack` in `next.config.ts`. The smoke test checks only PostCSS.                                                                                                                            | docs/test | A                |
-| 2   | README's install step doesn't add `lucide-react`, which `SidebarLink`, `EmptyState` and `Icon` take.                                                                                                                                                                                                                     | docs      | A                |
-| 3   | `Combobox`, `MultiCombobox`, `DatePicker`, `DateRangePicker` can't be used in a plain `<form>`: `name` lands on the visible text input, so the form submits the label or formatted date.                                                                                                                                 | bug       | B                |
+| 1   | README's Next.js step uses `@tailwindcss/postcss`; Next 16.5 and `create-next-app` use the Turbopack loader `@tailwindcss/turbopack` in `next.config.ts`. The smoke test checks only PostCSS.                                                                                                                            | docs/test | fixed (1.1.0)    |
+| 2   | README's install step doesn't add `lucide-react`, which `SidebarLink`, `EmptyState` and `Icon` take.                                                                                                                                                                                                                     | docs      | fixed (1.1.0)    |
+| 3   | `Combobox`, `MultiCombobox`, `DatePicker`, `DateRangePicker` can't be used in a plain `<form>`: `name` lands on the visible text input, so the form submits the label or formatted date.                                                                                                                                 | bug       | fixed (1.1.0)    |
 | 4   | No skip link in the App shell; the design system is silent.                                                                                                                                                                                                                                                              | DS call   | fixed (1.2.0)    |
-| 5   | `EmptyState`'s `titleLevel` stops at 2: a page that is only an empty state (a 404) can't make it its `h1`.                                                                                                                                                                                                               | API       | C                |
-| 6   | `PagePrevious`/`PageNext` ignore `asChild` (their children are replaced by the chevron), so they can't wrap a router `Link`.                                                                                                                                                                                             | bug       | C                |
+| 5   | `EmptyState`'s `titleLevel` stops at 2: a page that is only an empty state (a 404) can't make it its `h1`.                                                                                                                                                                                                               | API       | fixed (1.1.0)    |
+| 6   | `PagePrevious`/`PageNext` ignore `asChild` (their children are replaced by the chevron), so they can't wrap a router `Link`.                                                                                                                                                                                             | bug       | fixed (1.1.0)    |
 | 7   | The design system has no small-screen pattern for tabular records: `table-min-width` (480px) makes every table scroll sideways on a 360px phone. The app uses a list on phones.                                                                                                                                          | DS call   | fixed (1.2.0)    |
 | 8   | ~~`THEME_STORAGE_KEY` isn't exported.~~ It is (`@rensaar/ui/theme-provider`); withdrawn.                                                                                                                                                                                                                                 | —         | —                |
-| 9   | `Checkbox` / `TableSelectCell`: the decorative box (`aria-hidden` span) sits over the input and takes the pointer events, so `locator.check()` in Playwright never lands. Add `pointer-events-none`.                                                                                                                     | bug       | C                |
+| 9   | `Checkbox` / `TableSelectCell`: the decorative box (`aria-hidden` span) sits over the input and takes the pointer events, so `locator.check()` in Playwright never lands. Add `pointer-events-none`.                                                                                                                     | bug       | fixed (1.1.1)    |
 | 10  | README and ARCHITECTURE §11 put `//npm.pkg.github.com/:_authToken=${NPM_TOKEN}` in the app's `.npmrc`. pnpm ignores `${…}` there (a cloned repo could send the token elsewhere), so installs and CI get 401. It belongs in `~/.npmrc` (or CI's), as PACKAGE-ACCESS already does.                                         | docs      | fixed (ADR 0008) |
 | 11  | The top `Nav` had no skip link: design system 1.10 added one to the App shell only. Design system 1.13 puts the `.skip-link` on Nav pages too; `@rensaar/ui` 1.5.0 ships `SkipLink`, first in the marketing layout.                                                                                                      | DS call   | fixed (1.5.0)    |
 | 12  | No theme switch in the design system or library, so the landing footer had its own `ThemeSwitch` built from `SegmentedControl`, with a "System until loaded" hook. Design system 1.12 added the Theme switch, and `@rensaar/ui` 1.4.0 ships `ThemeSwitch` and `SegmentedControl` `hideLabel`. The app's copies are gone. | DS call   | fixed (1.4.0)    |
@@ -247,11 +247,13 @@ Also for the library, not app-facing: `ci.yml` uses action tags while
 
 Not library problems, noted: Next's ESLint plugins declare peers up to ESLint
 9 while `create-next-app` installs ESLint 10 (upstream); pnpm's one-day
-release age blocks installing a version on its release day (see §9).
+release age blocks installing a version on its release day, except
+`@rensaar/*` (§9, decision 5).
 
 ## 9. Decisions
 
-Decided 13 Dec 2026: 1, 2 and 3 as recommended; 6, 7 and 8 as written. 4 is open until CI is pushed.
+Decided 13 Dec 2026: 1, 2 and 3 as recommended (1 since revised); 4 done except
+the Vercel project; 5 to 8 as written.
 
 1. **Navigation:** App shell only, no top `Nav`, as the design system requires
    (recommended). Or should the app also show a marketing-style page with the
@@ -268,15 +270,15 @@ Decided 13 Dec 2026: 1, 2 and 3 as recommended; 6, 7 and 8 as written. 4 is open
 4. **GitHub and Vercel steps you'd do (or approve):** add the `NPM_TOKEN`
    repository secret (a classic `read:packages` token; for now yours, later
    the machine account from §11.2), give this repo read access to both
-   packages, and later the Vercel project.
-5. **Release age:** pnpm refuses versions under a day old. The app has an
-   exact-version exception for each release (`@rensaar/tokens@1.0.1`,
-   `@rensaar/ui@1.2.0`), added on its release day.
-   Should the app keep a standing exception for `@rensaar/*` (our own
-   packages; a release can then be tested in the app the same day), or wait a day
-   after each release? **Decided 13 Dec 2026:** a standing exception for
-   `@rensaar/*`. Every other package still waits a day. The ESLint peer
-   warnings below stay as warnings: Next documents them as expected.
+   packages, and later the Vercel project. **Done 13 Dec 2026:** the
+   `NPM_TOKEN` secret is set and CI installs both packages with it. The
+   Vercel project waits until it is asked for.
+5. **Release age:** pnpm refuses versions under a day old. **Decided 13 Dec
+   2026:** a standing `minimumReleaseAgeExclude` for `@rensaar/*` (our own
+   packages), so a release can be tested in the app the day it ships. Every
+   other package still waits a day. It replaced the exact-version exception
+   added for each release (`@rensaar/tokens@1.0.1`, `@rensaar/ui@1.2.0`). The
+   ESLint peer warnings stay as warnings: Next documents them as expected.
 6. **Skip link** (finding 4): yes, decided 13 Dec 2026; design system 1.10,
    `@rensaar/ui` 1.2.0 (`AppShell` renders it).
 7. **Phone layout for tables** (finding 7): the app's list, adopted as the
