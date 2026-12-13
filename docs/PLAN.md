@@ -223,6 +223,9 @@ still clipped to 1px, so the label took it). 10 (the token line in the app's
 #6 as design system 1.10 (a skip link in the App shell, and the Record list
 for an app's main collection on phones) and shipped in 1.2.0, which the app
 now uses. The app's workarounds for all of them are gone. 8 was withdrawn.
+12 (the theme switch) is design system 1.12, shipped in 1.4.0. 11 (a skip
+link on pages with the top Nav, rensaar-ui#27) is design system 1.13,
+shipped in 1.5.0 as `SkipLink`, which the marketing layout now starts with.
 
 | #   | Finding                                                                                                                                                                                                                                                                                                                  | Kind      | Issue group      |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- | ---------------- |
@@ -236,7 +239,7 @@ now uses. The app's workarounds for all of them are gone. 8 was withdrawn.
 | 8   | ~~`THEME_STORAGE_KEY` isn't exported.~~ It is (`@rensaar/ui/theme-provider`); withdrawn.                                                                                                                                                                                                                                 | —         | —                |
 | 9   | `Checkbox` / `TableSelectCell`: the decorative box (`aria-hidden` span) sits over the input and takes the pointer events, so `locator.check()` in Playwright never lands. Add `pointer-events-none`.                                                                                                                     | bug       | C                |
 | 10  | README and ARCHITECTURE §11 put `//npm.pkg.github.com/:_authToken=${NPM_TOKEN}` in the app's `.npmrc`. pnpm ignores `${…}` there (a cloned repo could send the token elsewhere), so installs and CI get 401. It belongs in `~/.npmrc` (or CI's), as PACKAGE-ACCESS already does.                                         | docs      | fixed (ADR 0008) |
-| 11  | The top `Nav` has no skip link: design system 1.10 added one to the App shell only, so a marketing page has no `.skip-link` to pass its bar. Landmarks still let screen readers skip it, and axe passes.                                                                                                                 | DS call   | D                |
+| 11  | The top `Nav` had no skip link: design system 1.10 added one to the App shell only. Design system 1.13 puts the `.skip-link` on Nav pages too; `@rensaar/ui` 1.5.0 ships `SkipLink`, first in the marketing layout.                                                                                                      | DS call   | fixed (1.5.0)    |
 | 12  | No theme switch in the design system or library, so the landing footer had its own `ThemeSwitch` built from `SegmentedControl`, with a "System until loaded" hook. Design system 1.12 added the Theme switch, and `@rensaar/ui` 1.4.0 ships `ThemeSwitch` and `SegmentedControl` `hideLabel`. The app's copies are gone. | DS call   | fixed (1.4.0)    |
 
 Also for the library, not app-facing: `ci.yml` uses action tags while

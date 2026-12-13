@@ -6,6 +6,7 @@ import {
   NavBrand,
   NavLink,
   NavLinks,
+  SkipLink,
   Text,
   ThemeSwitch,
 } from "@rensaar/ui";
@@ -13,10 +14,12 @@ import {
 // The public pages: the top Nav bar and a footer, never the App shell. The
 // design system keeps the Nav for marketing pages and the App shell for an
 // app's sections, and no screen shows both. Every link in the bar points at
-// the landing page's sections or into the app.
+// the landing page's sections or into the app. The page starts with a skip
+// link past the bar to <main> (design system 1.13), as the App shell does.
 export default function MarketingLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-dvh flex-col bg-bg text-ink">
+      <SkipLink />
       <header>
         <Container>
           <Nav className="px-0">
@@ -40,7 +43,7 @@ export default function MarketingLayout({ children }: LayoutProps<"/">) {
           </Nav>
         </Container>
       </header>
-      <main id="main" className="flex-1">
+      <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}
       </main>
       <footer className="border-t border-divider">

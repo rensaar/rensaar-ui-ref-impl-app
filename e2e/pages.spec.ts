@@ -119,6 +119,26 @@ test("the skip link passes the sidebar to the page", async ({ page }) => {
   expect(inMain).toBe(true);
 });
 
+test("the skip link passes the landing page's bar to the page", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const skip = page.getByRole("link", { name: "Skip to content" });
+  // Hidden until a keyboard reaches it; it comes before the brand and links.
+  await expect(skip).not.toBeInViewport();
+  await page.keyboard.press("Tab");
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
+  // The next Tab lands in the page, not the bar.
+  await page.keyboard.press("Tab");
+  const inMain = await page.evaluate(
+    () => document.activeElement?.closest("main") !== null,
+  );
+  expect(inMain).toBe(true);
+});
+
 test("the landing page's call to action opens the dashboard", async ({
   page,
 }) => {
