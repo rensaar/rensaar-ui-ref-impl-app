@@ -99,8 +99,11 @@ changing code, or the tests run against the old build.
 
 ## Upgrading
 
-- **`@rensaar/*`:** Renovate opens a pull request for each release. CI is the
-  smoke test: if it passes, merge it.
+- **`@rensaar/*`:** after each release, move the app to it on a branch:
+  `pnpm add @rensaar/ui@^<version>` (and `@rensaar/tokens` if it changed),
+  with the release-day exception in `pnpm-workspace.yaml` (PLAN §9), then
+  the checks and a pull request. CI is the smoke test: if it passes, merge
+  it. There is no Renovate (PLAN §9, decision 8).
 - **Next.js:** read the upgrade guide in `node_modules/next/dist/docs/` and
   follow the reminders `next build` prints (`AGENTS.md`). Keep `AGENTS.md`
   committed.

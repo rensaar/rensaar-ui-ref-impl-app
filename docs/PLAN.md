@@ -150,7 +150,7 @@ streaming, forms, preventing flash before hydration).
     experimental; if it proves flaky, it stays out of CI and I say so).
 - **Lint, typecheck, format check, build** in CI.
 
-## 6. CI, Renovate, deploy
+## 6. CI and deploy
 
 - **GitHub Actions** (`ci.yml`): install with `NPM_TOKEN` from a repository
   secret, named in the runner's `~/.npmrc` (pnpm ignores `${NPM_TOKEN}` in
@@ -158,10 +158,6 @@ streaming, forms, preventing flash before hydration).
   path SolarLayout apps use. Then lint, typecheck, format check, build,
   Playwright (browsers cached), report uploaded on failure. Actions pinned to
   commit SHAs, as in the library.
-- **Renovate** (`renovate.json`): `@rensaar/*` updated at once and
-  automerged when CI passes (that is the smoke test working); other
-  dependencies grouped weekly; it reads the registry through a host rule
-  using an encrypted `NPM_TOKEN`.
 - **Vercel**: `NPM_TOKEN` as an environment variable; preview per pull
   request, production on `main`. Not linked without your yes. The install
   needs the token named in a user-level `.npmrc` there too (finding 10).
@@ -187,7 +183,7 @@ app/
 components/                compositions of @rensaar/ui (sidebar, figures, invoice list and table)
 lib/                       Zod validation, URL search params, formatting
 e2e/                       Playwright specs (pages, states, flows) with axe
-.github/workflows/ci.yml  renovate.json  .npmrc  .nvmrc
+.github/workflows/ci.yml  .npmrc  .nvmrc
 README.md  CLAUDE.md  AGENTS.md  docs/ (PLAN, ARCHITECTURE, DEVELOPMENT)
 ```
 
@@ -257,16 +253,21 @@ Decided 13 Dec 2026: 1, 2 and 3 as recommended. 4 is open until CI is pushed.
 4. **GitHub and Vercel steps you'd do (or approve):** add the `NPM_TOKEN`
    repository secret (a classic `read:packages` token; for now yours, later
    the machine account from §11.2), give this repo read access to both
-   packages, install Renovate on the repo, and later the Vercel project.
+   packages, and later the Vercel project.
 5. **Release age:** pnpm refuses versions under a day old. The app has an
    exact-version exception for each release (`@rensaar/tokens@1.0.0`,
    `@rensaar/ui@1.1.1`), added on its release day.
    Should the app keep a standing exception for `@rensaar/*` (our own
-   packages; Renovate can then test a release the same day), or wait a day
+   packages; a release can then be tested in the app the same day), or wait a day
    after each release?
 6. **Skip link** (finding 4): add one to the design system's App shell?
 7. **Phone layout for tables** (finding 7): adopt the app's list as a design
    system pattern, or another?
+8. **Renovate: not used** (decided 13 Dec 2026). Not worth it for a
+   reference app. After each `@rensaar/*` release the app is moved to it by
+   hand, on a branch, and its CI is the smoke test (DEVELOPMENT "Upgrading").
+   This overrides the build prompt and ARCHITECTURE §13, which asked for
+   Renovate here.
 
 ## 10. Order of work
 
@@ -275,7 +276,7 @@ Decided 13 Dec 2026: 1, 2 and 3 as recommended. 4 is open until CI is pushed.
 2. Data layer and Server Actions; dashboard, table, detail, form, dialogs,
    settings; loading, error and not-found states.
 3. Playwright + axe at three widths, both themes.
-4. CI, Renovate, README, `CLAUDE.md`.
+4. CI, README, `CLAUDE.md` (Renovate dropped: §9, decision 8).
 5. The `rensaar-ui` README and smoke-test fixes, on their own branch.
 6. All checks green locally; commits on `phase-6/reference-app`; then I ask
    before pushing anything or creating the Vercel project.
