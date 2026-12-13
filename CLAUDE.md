@@ -1,0 +1,87 @@
+# Rensaar reference app: standing rules
+
+This app is the template every Rensaar web app copies, and the smoke test
+for each `@rensaar/ui` release. Hold it to that standard: no shortcuts, no
+workarounds left unexplained, no "good enough for a demo". Start with
+[README.md](README.md), then [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+and [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). `AGENTS.md` holds Next.js's
+own notes for agents; read the docs in `node_modules/next/dist/docs/` before
+you use a Next.js API.
+
+## The design system is the authority
+
+- The Rensaar Design System is the brand. Before building or restyling a
+  screen, invoke `/rensaar-design-system:rensaar-design-system` and say which
+  source it used (the live artifact or the bundled copy) and its version.
+- **Precedence:** brand book > design system tokens > `@rensaar/ui` > this
+  repo's docs > your own judgement.
+- Build from `@rensaar/ui` components. If one is missing or doesn't fit,
+  don't build a lookalike here. Record a finding (below) and fix it in
+  `rensaar-ui`.
+
+## Rules
+
+- **Nothing invented.** No hex, rgb, px or arbitrary Tailwind values
+  (`-[...]`). Use only the theme utilities `@rensaar/ui/theme.css` defines.
+  No new colours, no rounded corners, no emoji.
+- **Layers.** Dependencies point inward:
+  - `app` and `components` → `server` → `application` → `domain`;
+  - `infrastructure` implements ports;
+  - ESLint enforces this. Never silence the rule: move the code to the
+    right layer.
+- **Server Actions validate.** Check the shape with Zod (`lib/validation`).
+  Leave rules to the domain. Never trust what the browser sent.
+- **Every route** gets `loading.tsx`, `error.tsx` and, if it takes an id,
+  `not-found.tsx`. Request-time reads (`params`, `searchParams`, client URL
+  hooks) go inside `<Suspense>` so the static shell stays instant.
+- **Phones get their own layout.** Check 360, 768 and 1280 px. No sideways
+  page scroll, 44px touch targets, and no squeezed desktop tables.
+- **Accessible in both themes.** axe passes in light and dark; keyboard and
+  visible focus everywhere; one `h1` per page.
+- **No effects for derived state.** The React Compiler lint
+  (`react-hooks/set-state-in-effect`) is on. React to an action's result
+  inside the action wrapper, and use `useSyncExternalStore` for browser-only
+  values.
+- **Never weaken a check.** Don't disable a lint rule, test or axe rule. If
+  a check fails and can't be fixed cleanly, stop and report.
+
+## Packages and secrets
+
+- `@rensaar/*` come from GitHub Packages only. No workspace links, no
+  `file:` paths, no vendored copies.
+- Follow the library's
+  [PACKAGE-ACCESS.md](https://github.com/rensaar/rensaar-ui/blob/main/docs/PACKAGE-ACCESS.md).
+  The person creates and pastes the token. Never ask for it, read it, print
+  it or write it to a file; `.npmrc` uses `${NPM_TOKEN}` only. Run installs
+  through `zsh -i -c '…'` if your shell doesn't load the person's profile.
+- Check current versions with `npm view <pkg> version` before adding a
+  dependency.
+
+## Library findings
+
+When the app hits a gap or bug in `@rensaar/ui`:
+
+1. Add it to `docs/PLAN.md` §8.
+2. Mark any workaround in the code with `TODO(finding N)`.
+3. Group the findings into a few GitHub issues on `rensaar/rensaar-ui`, not
+   one per finding.
+
+When a release fixes a finding, update the dependency, remove the
+workaround and its TODO, and close the finding.
+
+## Git
+
+One branch per piece of work; small conventional commits; merge to `main`
+only when `lint`, `typecheck`, `test`, `format:check` and `test:e2e` pass.
+Ask before pushing, creating a GitHub or Vercel setting, or linking a Vercel
+project.
+
+## Commands
+
+| Command                            | What it does                                |
+| ---------------------------------- | ------------------------------------------- |
+| `pnpm dev`                         | Dev server                                  |
+| `pnpm build && pnpm start`         | Production build and server                 |
+| `pnpm lint` / `typecheck` / `test` | ESLint (layers included), types, unit tests |
+| `pnpm test:e2e`                    | Playwright + axe, 3 widths × 2 themes       |
+| `pnpm format` / `format:check`     | Prettier                                    |
