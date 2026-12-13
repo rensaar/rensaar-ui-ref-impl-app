@@ -27,8 +27,9 @@ const ROW: Record<string, { payable: string; paid: string; draft: string }> = {
 /**
  * Choose a row, whichever layout (list or table) is showing, by clicking its
  * label as a person would.
- * TODO(finding 9): `.check()` on the checkbox itself once the library's
- * decorative box lets clicks through.
+ * TODO(finding 9): `.check()` on the checkbox itself once the input is the
+ * hit target. In 1.1.0 the drawn box lets clicks through, but the input is
+ * `sr-only` (clipped to 1px), so Playwright's click lands on the label.
  */
 async function select(page: Page, id: string) {
   const box = page.getByRole("checkbox", { name: `Select ${id}` });

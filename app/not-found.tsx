@@ -10,11 +10,9 @@ export default function NotFound() {
   return (
     <Container className="py-8">
       <main>
-        {/* TODO(finding 5): EmptyState with titleLevel={1} once the library allows it. */}
-        <h1 className="sr-only">Page not found</h1>
         <EmptyState
           icon={Compass}
-          titleLevel={2}
+          titleLevel={1}
           title="Page not found"
           description="The address may be mistyped, or the page has moved."
           action={

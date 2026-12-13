@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { Route } from "next";
 import {
-  Icon,
   PageGap,
   PageLink,
   PageNext,
@@ -9,7 +8,6 @@ import {
   Pagination,
   pageRange,
 } from "@rensaar/ui";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { InvoiceQuery } from "@/application/invoicing/views";
 import { invoiceSearch } from "@/lib/search";
 
@@ -26,15 +24,12 @@ export function InvoicePagination({
     `/invoices${invoiceSearch({ ...query, page })}` as Route;
   return (
     <Pagination label="Invoice pages">
-      {/* TODO(finding 6): <PagePrevious asChild> once it keeps its child. */}
       {query.page === 1 ? (
         <PagePrevious disabled />
       ) : (
-        <PageLink asChild aria-label="Previous page">
-          <Link href={href(query.page - 1)}>
-            <Icon icon={ChevronLeft} size="iconButton" />
-          </Link>
-        </PageLink>
+        <PagePrevious asChild>
+          <Link href={href(query.page - 1)} />
+        </PagePrevious>
       )}
       {pageRange(query.page, pages).map((p, i) =>
         p === "gap" ? (
@@ -48,11 +43,9 @@ export function InvoicePagination({
       {query.page === pages ? (
         <PageNext disabled />
       ) : (
-        <PageLink asChild aria-label="Next page">
-          <Link href={href(query.page + 1)}>
-            <Icon icon={ChevronRight} size="iconButton" />
-          </Link>
-        </PageLink>
+        <PageNext asChild>
+          <Link href={href(query.page + 1)} />
+        </PageNext>
       )}
     </Pagination>
   );

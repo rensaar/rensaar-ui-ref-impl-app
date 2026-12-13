@@ -62,8 +62,6 @@ const NOTIFY = [
   { value: "client-finance", label: "Client finance" },
 ];
 
-const iso = (d: Date) =>
-  `${String(d.getFullYear())}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const one = (v: string | string[] | undefined) =>
   typeof v === "string" ? v : undefined;
 
@@ -93,8 +91,8 @@ export function NewInvoiceForm({ clients }: { clients: string[] }) {
 
   // Controlled fields: their values live in React state, which a failed
   // submit keeps (React resets only the uncontrolled inputs, to the
-  // defaultValues below), and reach the form through hidden inputs.
-  // TODO(finding 3): pass `name` to the library components instead.
+  // defaultValues below). With `name`, each library component adds its own
+  // hidden input: the option value, or the date as YYYY-MM-DD.
   const [client, setClient] = useState<string | null>(null);
   const [notify, setNotify] = useState<string[]>([]);
   const [due, setDue] = useState<Date | null>(null);
@@ -128,12 +126,12 @@ export function NewInvoiceForm({ clients }: { clients: string[] }) {
           help="Start typing to find a client."
         >
           <Combobox
+            name="client"
             options={clients.map((c) => ({ value: c, label: c }))}
             value={client}
             onValueChange={setClient}
           />
         </Field>
-        <input type="hidden" name="client" value={client ?? ""} />
         <Field label="Project" required error={e.project}>
           <Input
             name="project"
@@ -209,39 +207,28 @@ export function NewInvoiceForm({ clients }: { clients: string[] }) {
           <Segment value="one-off">One-off</Segment>
         </SegmentedControl>
         <Field label="Due date" required error={e.due}>
-          <DatePicker value={due} onValueChange={setDue} />
+          <DatePicker name="due" value={due} onValueChange={setDue} />
         </Field>
-        <input type="hidden" name="due" value={due ? iso(due) : ""} />
         <Field
           label="Service period"
           required
           error={e.periodStart ?? e.periodEnd}
         >
           <DateRangePicker
+            startName="periodStart"
+            endName="periodEnd"
             value={period?.from ? { from: period.from, to: period.to } : null}
             onValueChange={(r) => setPeriod(r ?? null)}
           />
         </Field>
-        <input
-          type="hidden"
-          name="periodStart"
-          value={period?.from ? iso(period.from) : ""}
-        />
-        <input
-          type="hidden"
-          name="periodEnd"
-          value={period?.to ? iso(period.to) : ""}
-        />
         <Field label="Also notify" error={e.notify} help="Up to four people.">
           <MultiCombobox
+            name="notify"
             options={NOTIFY}
             values={notify}
             onValuesChange={setNotify}
           />
         </Field>
-        {notify.map((n) => (
-          <input key={n} type="hidden" name="notify" value={n} />
-        ))}
         <div className="grid gap-2">
           <DropZone
             title="Attach supporting files"
