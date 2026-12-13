@@ -8,4 +8,4 @@ allowBuilds:
 # for '@rensaar/*' is an open decision (docs/PLAN.md).
 minimumReleaseAgeExclude:
   - "@rensaar/tokens@1.0.0"
-  - "@rensaar/ui@1.1.0"
+  - "@rensaar/ui@1.1.1"

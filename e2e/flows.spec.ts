@@ -24,17 +24,13 @@ const ROW: Record<string, { payable: string; paid: string; draft: string }> = {
   },
 };
 
-/**
- * Choose a row, whichever layout (list or table) is showing, by clicking its
- * label as a person would.
- * TODO(finding 9): `.check()` on the checkbox itself once the input is the
- * hit target. In 1.1.0 the drawn box lets clicks through, but the input is
- * `sr-only` (clipped to 1px), so Playwright's click lands on the label.
- */
+/** Choose a row, whichever layout (list or table) is showing. */
 async function select(page: Page, id: string) {
-  const box = page.getByRole("checkbox", { name: `Select ${id}` });
-  await page.locator("label", { has: box }).filter({ visible: true }).click();
-  await expect(box.filter({ visible: true })).toBeChecked();
+  const box = page
+    .getByRole("checkbox", { name: `Select ${id}` })
+    .filter({ visible: true });
+  await box.check();
+  await expect(box).toBeChecked();
 }
 
 test("bulk mark paid changes payable invoices and explains the rest", async ({

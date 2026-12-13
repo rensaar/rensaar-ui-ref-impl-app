@@ -24,7 +24,7 @@ in `node_modules/next/dist/docs`.
 | ----------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
 | Next.js           | 16.5.1                                                             | App Router, Turbopack, `cacheComponents`, `partialPrefetching`, `typedRoutes`, React Compiler |
 | React             | 19.3.1                                                             |                                                                                               |
-| `@rensaar/ui`     | `^1.1.0`                                                           | from GitHub Packages, never a workspace link or `file:` path                                  |
+| `@rensaar/ui`     | `^1.1.1`                                                           | from GitHub Packages, never a workspace link or `file:` path                                  |
 | `@rensaar/tokens` | `^1.0.0`                                                           | same                                                                                          |
 | Tailwind CSS      | 4.3.5 + `@tailwindcss/turbopack`                                   | Next 16.5's default (see §8, a README fix)                                                    |
 | `lucide-react`    | the library's version                                              | the icons `SidebarLink` and `EmptyState` take (see §8)                                        |
@@ -212,11 +212,10 @@ grouped issues on `rensaar/rensaar-ui` (not one per finding: A is
 branch there and shipped in one release; then the app moves to it and drops
 the workarounds.
 
-**Status (13 Dec 2026):** `@rensaar/ui` 1.1.0 fixed 1, 2, 3, 5 and 6, and
-the app's workarounds for them are gone. 9 is only half fixed: the drawn box
-lets clicks through, but the input is `sr-only` (clipped to 1px), so a click
-at its centre lands on the label and `locator.check()` still fails; the
-workaround stays. 4 and 7 are design system questions, open in #6. 8 was
+**Status (13 Dec 2026):** `@rensaar/ui` 1.1.0 fixed 1, 2, 3, 5 and 6; 1.1.1
+finished 9 (1.1.0 only stopped the drawn box taking the click: the input was
+still clipped to 1px, so the label took it). The app's workarounds for all of
+them are gone. 4 and 7 are design system questions, open in #6. 8 was
 withdrawn.
 
 | #   | Finding                                                                                                                                                                                              | Kind      | Issue group |
@@ -257,7 +256,7 @@ Decided 13 Dec 2026: 1, 2 and 3 as recommended. 4 is open until CI is pushed.
    packages, install Renovate on the repo, and later the Vercel project.
 5. **Release age:** pnpm refuses versions under a day old. The app has an
    exact-version exception for each release (`@rensaar/tokens@1.0.0`,
-   `@rensaar/ui@1.1.0`), added on its release day.
+   `@rensaar/ui@1.1.1`), added on its release day.
    Should the app keep a standing exception for `@rensaar/*` (our own
    packages; Renovate can then test a release the same day), or wait a day
    after each release?
