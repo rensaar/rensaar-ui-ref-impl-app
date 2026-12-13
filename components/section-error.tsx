@@ -25,9 +25,13 @@ export function SectionError({
     <>
       <PageHeader title={title} />
       <AppShellBody className="grid content-start max-w-tablet gap-4">
-        <Alert tone="error" title={`${title} couldn't load.`} role="alert">
-          Something went wrong on our side. Try again; if it keeps happening,
-          quote this reference: <code>{error.digest ?? "none"}</code>.
+        <Alert
+          tone="error"
+          title={`${title} could not be loaded.`}
+          role="alert"
+        >
+          Try again. If the error happens again, quote this reference:{" "}
+          <code>{error.digest ?? "none"}</code>.
         </Alert>
         <div>
           <Button variant="primary" onClick={() => retry()}>

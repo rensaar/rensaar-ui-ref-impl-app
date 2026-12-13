@@ -57,7 +57,7 @@ export async function Figures() {
         <Figure
           label="Overdue"
           value={s.overdue}
-          note={`${String(s.overdueCount)} invoices past their due date`}
+          note={`${String(s.overdueCount)} ${s.overdueCount === 1 ? "invoice" : "invoices"} past the due date`}
         />
       </div>
     </Grid>

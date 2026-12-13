@@ -221,7 +221,7 @@ export function NewInvoiceForm({ clients }: { clients: string[] }) {
             onValueChange={(r) => setPeriod(r ?? null)}
           />
         </Field>
-        <Field label="Also notify" error={e.notify} help="Up to four people.">
+        <Field label="Also notify" error={e.notify} help="Up to 4 people.">
           <MultiCombobox
             name="notify"
             options={NOTIFY}
@@ -232,7 +232,7 @@ export function NewInvoiceForm({ clients }: { clients: string[] }) {
         <div className="grid gap-2">
           <DropZone
             title="Attach supporting files"
-            hint="PDF or images, up to 10 files. (A demo: only their names are kept.)"
+            hint="PDF or images, up to 10 files. This demo keeps only the file names."
             accept="application/pdf,image/*"
             multiple
             onFiles={(added) =>
@@ -272,7 +272,7 @@ export function NewInvoiceForm({ clients }: { clients: string[] }) {
           ))}
         </div>
         <Switch name="emailCopy" defaultChecked={f.emailCopy === "on"}>
-          Email me a copy
+          Email yourself a copy
         </Switch>
       </fieldset>
 

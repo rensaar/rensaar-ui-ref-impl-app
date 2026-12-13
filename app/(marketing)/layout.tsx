@@ -31,7 +31,7 @@ export default function MarketingLayout({ children }: LayoutProps<"/">) {
                 <Link href="/#how-it-works">How it works</Link>
               </NavLink>
               <NavLink asChild>
-                <Link href="/#questions">Questions</Link>
+                <Link href="/#details">Details</Link>
               </NavLink>
             </NavLinks>
             <Button asChild variant="primary">
@@ -56,7 +56,7 @@ export default function MarketingLayout({ children }: LayoutProps<"/">) {
               <Link href="/#how-it-works">How it works</Link>
             </NavLink>
             <NavLink asChild>
-              <Link href="/#questions">Questions</Link>
+              <Link href="/#details">Details</Link>
             </NavLink>
             <NavLink asChild>
               <Link href="/dashboard">Dashboard</Link>

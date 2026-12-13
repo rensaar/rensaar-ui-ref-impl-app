@@ -57,14 +57,15 @@ export function ReminderDialog({ id, client }: { id: string; client: string }) {
             Remind {client} about {id}
           </DialogTitle>
           <DialogDescription>
-            We email the client a copy of the invoice with your note.
+            The client receives a copy of the invoice by email, with your
+            message.
           </DialogDescription>
           <form action={formAction} className="grid gap-4" noValidate>
             <input type="hidden" name="id" value={id} />
             {errors.form ? (
               <Alert
                 tone="error"
-                title="The reminder wasn’t sent."
+                title="The reminder was not sent."
                 role="alert"
               >
                 {errors.form}
@@ -100,7 +101,7 @@ export function ReminderDialog({ id, client }: { id: string; client: string }) {
       </Dialog>
       {state.status === "sent" ? (
         <Toast key={state.at} tone="success" defaultOpen>
-          Reminder sent to {state.to}.
+          The reminder has been sent to {state.to}.
         </Toast>
       ) : null}
     </>

@@ -35,7 +35,9 @@ test.describe("loading and errors", () => {
     await page.goto(`/invoices?fault=list-${info.project.name}`);
     // Not getByRole("alert") alone: Next's route announcer is an alert too.
     await expect(
-      page.getByRole("alert").filter({ hasText: "Invoices couldn't load." }),
+      page
+        .getByRole("alert")
+        .filter({ hasText: "Invoices could not be loaded." }),
     ).toBeVisible();
     // Only the section failed: the page around it stays.
     await expect(

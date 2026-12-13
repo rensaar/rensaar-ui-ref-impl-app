@@ -19,7 +19,7 @@ export function rupees(amount: number): Money {
   if (paise > MAX_PAISE)
     throw new DomainError(
       "invalid-amount",
-      "That is more than ₹ 100 crore; check the amount.",
+      "The amount is more than ₹ 100 crore. Check the amount.",
     );
   return { paise } as Money;
 }

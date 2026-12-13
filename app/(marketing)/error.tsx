@@ -18,10 +18,10 @@ export default function MarketingError({
   }, [error]);
   return (
     <Container className="grid max-w-tablet gap-4 py-8">
-      <Heading level={1}>Something went wrong</Heading>
-      <Alert tone="error" title="This page couldn't load." role="alert">
-        Try again. If it keeps happening, quote this reference:{" "}
-        <code>{error.digest ?? "none"}</code>.
+      <Heading level={1}>Page not loaded</Heading>
+      <Alert tone="error" role="alert">
+        This page could not be loaded. Try again. If the error happens again,
+        quote this reference: <code>{error.digest ?? "none"}</code>.
       </Alert>
       <div>
         <Button variant="primary" onClick={() => retry()}>
