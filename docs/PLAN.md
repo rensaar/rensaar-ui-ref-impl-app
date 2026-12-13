@@ -271,7 +271,9 @@ Decided 13 Dec 2026: 1, 2 and 3 as recommended; 6, 7 and 8 as written. 4 is open
    `@rensaar/ui@1.2.0`), added on its release day.
    Should the app keep a standing exception for `@rensaar/*` (our own
    packages; a release can then be tested in the app the same day), or wait a day
-   after each release?
+   after each release? **Decided 13 Dec 2026:** a standing exception for
+   `@rensaar/*`. Every other package still waits a day. The ESLint peer
+   warnings below stay as warnings: Next documents them as expected.
 6. **Skip link** (finding 4): yes, decided 13 Dec 2026; design system 1.10,
    `@rensaar/ui` 1.2.0 (`AppShell` renders it).
 7. **Phone layout for tables** (finding 7): the app's list, adopted as the

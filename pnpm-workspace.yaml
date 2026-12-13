@@ -2,10 +2,7 @@
 allowBuilds:
   sharp: false
   unrs-resolver: false
-# pnpm waits a day before installing a newly published version. These are
-# our own packages, released on 13 Dec 2026, which this app exists to test.
-# Exact versions only; remove once they are a day old. A standing exception
-# for '@rensaar/*' is an open decision (docs/PLAN.md).
+# pnpm waits a day before installing a new version. Our own packages are
+# exempt: this app is their release smoke test.
 minimumReleaseAgeExclude:
-  - "@rensaar/tokens@1.0.4"
-  - "@rensaar/ui@1.4.0"
+  - "@rensaar/*"
