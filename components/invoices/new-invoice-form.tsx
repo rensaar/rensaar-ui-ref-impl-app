@@ -297,7 +297,11 @@ export function NewInvoiceForm({ clients }: { clients: string[] }) {
           </Button>
         ) : null}
         {step < STEPS.length - 1 ? (
+          // Distinct keys: if React reused this <button> for "Save draft",
+          // its type would turn to "submit" during the click and submit the
+          // form from the "Next" press.
           <Button
+            key="next"
             type="button"
             variant="primary"
             onClick={() => setStep(step + 1)}
@@ -305,7 +309,12 @@ export function NewInvoiceForm({ clients }: { clients: string[] }) {
             Next
           </Button>
         ) : (
-          <Button type="submit" variant="primary" disabled={pending}>
+          <Button
+            key="submit"
+            type="submit"
+            variant="primary"
+            disabled={pending}
+          >
             {pending ? "Saving…" : "Save draft"}
           </Button>
         )}
