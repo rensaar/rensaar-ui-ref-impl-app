@@ -32,6 +32,11 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      # pnpm ignores ${NPM_TOKEN} in a project .npmrc (a repo could send the
+      # token elsewhere), so the runner's own ~/.npmrc names it, as a
+      # developer's does. The file holds the variable's name, not the token.
+      - name: Registry token for @rensaar
+        run: echo '//npm.pkg.github.com/:_authToken=${NPM_TOKEN}' >> ~/.npmrc
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
@@ -49,6 +54,11 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      # pnpm ignores ${NPM_TOKEN} in a project .npmrc (a repo could send the
+      # token elsewhere), so the runner's own ~/.npmrc names it, as a
+      # developer's does. The file holds the variable's name, not the token.
+      - name: Registry token for @rensaar
+        run: echo '//npm.pkg.github.com/:_authToken=${NPM_TOKEN}' >> ~/.npmrc
       - run: pnpm install --frozen-lockfile
       - name: Playwright version
         id: pw

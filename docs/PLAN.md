@@ -153,7 +153,8 @@ streaming, forms, preventing flash before hydration).
 ## 6. CI, Renovate, deploy
 
 - **GitHub Actions** (`ci.yml`): install with `NPM_TOKEN` from a repository
-  secret, as cross-org apps will (ARCHITECTURE §11.2), so this app proves the
+  secret, named in the runner's `~/.npmrc` (pnpm ignores `${NPM_TOKEN}` in
+  the project `.npmrc`; finding 10), as cross-org apps will (ARCHITECTURE §11.2), so this app proves the
   path SolarLayout apps use. Then lint, typecheck, format check, build,
   Playwright (browsers cached), report uploaded on failure. Actions pinned to
   commit SHAs, as in the library.
@@ -162,7 +163,8 @@ streaming, forms, preventing flash before hydration).
   dependencies grouped weekly; it reads the registry through a host rule
   using an encrypted `NPM_TOKEN`.
 - **Vercel**: `NPM_TOKEN` as an environment variable; preview per pull
-  request, production on `main`. Not linked without your yes.
+  request, production on `main`. Not linked without your yes. The install
+  needs the token named in a user-level `.npmrc` there too (finding 10).
 
 ## 7. Repo layout
 
@@ -218,17 +220,18 @@ still clipped to 1px, so the label took it). The app's workarounds for all of
 them are gone. 4 and 7 are design system questions, open in #6. 8 was
 withdrawn.
 
-| #   | Finding                                                                                                                                                                                              | Kind      | Issue group |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ----------- |
-| 1   | README's Next.js step uses `@tailwindcss/postcss`; Next 16.5 and `create-next-app` use the Turbopack loader `@tailwindcss/turbopack` in `next.config.ts`. The smoke test checks only PostCSS.        | docs/test | A           |
-| 2   | README's install step doesn't add `lucide-react`, which `SidebarLink`, `EmptyState` and `Icon` take.                                                                                                 | docs      | A           |
-| 3   | `Combobox`, `MultiCombobox`, `DatePicker`, `DateRangePicker` can't be used in a plain `<form>`: `name` lands on the visible text input, so the form submits the label or formatted date.             | bug       | B           |
-| 4   | No skip link in the App shell; the design system is silent.                                                                                                                                          | DS call   | D           |
-| 5   | `EmptyState`'s `titleLevel` stops at 2: a page that is only an empty state (a 404) can't make it its `h1`.                                                                                           | API       | C           |
-| 6   | `PagePrevious`/`PageNext` ignore `asChild` (their children are replaced by the chevron), so they can't wrap a router `Link`.                                                                         | bug       | C           |
-| 7   | The design system has no small-screen pattern for tabular records: `table-min-width` (480px) makes every table scroll sideways on a 360px phone. The app uses a list on phones.                      | DS call   | D           |
-| 8   | ~~`THEME_STORAGE_KEY` isn't exported.~~ It is (`@rensaar/ui/theme-provider`); withdrawn.                                                                                                             | —         | —           |
-| 9   | `Checkbox` / `TableSelectCell`: the decorative box (`aria-hidden` span) sits over the input and takes the pointer events, so `locator.check()` in Playwright never lands. Add `pointer-events-none`. | bug       | C           |
+| #   | Finding                                                                                                                                                                                                                                                                          | Kind      | Issue group |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ----------- |
+| 1   | README's Next.js step uses `@tailwindcss/postcss`; Next 16.5 and `create-next-app` use the Turbopack loader `@tailwindcss/turbopack` in `next.config.ts`. The smoke test checks only PostCSS.                                                                                    | docs/test | A           |
+| 2   | README's install step doesn't add `lucide-react`, which `SidebarLink`, `EmptyState` and `Icon` take.                                                                                                                                                                             | docs      | A           |
+| 3   | `Combobox`, `MultiCombobox`, `DatePicker`, `DateRangePicker` can't be used in a plain `<form>`: `name` lands on the visible text input, so the form submits the label or formatted date.                                                                                         | bug       | B           |
+| 4   | No skip link in the App shell; the design system is silent.                                                                                                                                                                                                                      | DS call   | D           |
+| 5   | `EmptyState`'s `titleLevel` stops at 2: a page that is only an empty state (a 404) can't make it its `h1`.                                                                                                                                                                       | API       | C           |
+| 6   | `PagePrevious`/`PageNext` ignore `asChild` (their children are replaced by the chevron), so they can't wrap a router `Link`.                                                                                                                                                     | bug       | C           |
+| 7   | The design system has no small-screen pattern for tabular records: `table-min-width` (480px) makes every table scroll sideways on a 360px phone. The app uses a list on phones.                                                                                                  | DS call   | D           |
+| 8   | ~~`THEME_STORAGE_KEY` isn't exported.~~ It is (`@rensaar/ui/theme-provider`); withdrawn.                                                                                                                                                                                         | —         | —           |
+| 9   | `Checkbox` / `TableSelectCell`: the decorative box (`aria-hidden` span) sits over the input and takes the pointer events, so `locator.check()` in Playwright never lands. Add `pointer-events-none`.                                                                             | bug       | C           |
+| 10  | README and ARCHITECTURE §11 put `//npm.pkg.github.com/:_authToken=${NPM_TOKEN}` in the app's `.npmrc`. pnpm ignores `${…}` there (a cloned repo could send the token elsewhere), so installs and CI get 401. It belongs in `~/.npmrc` (or CI's), as PACKAGE-ACCESS already does. | docs      | new         |
 
 Also for the library, not app-facing: `ci.yml` uses action tags while
 `release.yml` pins SHAs (added to issue #2).

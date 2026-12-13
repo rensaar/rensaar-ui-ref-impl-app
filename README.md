@@ -44,8 +44,11 @@ The figures are sample data and the client names are placeholders
 | Access  | a `read:packages` token for `@rensaar/*`       | [PACKAGE-ACCESS.md][access], once per machine |
 
 `@rensaar/*` are private packages on GitHub Packages. This repo's `.npmrc`
-points the `@rensaar` scope there and reads the token from the `NPM_TOKEN`
-environment variable. The token never goes in a file in this repo. If
+points the `@rensaar` scope there; the token comes from your own `~/.npmrc`,
+which names the `NPM_TOKEN` environment variable (PACKAGE-ACCESS sets this
+up). pnpm ignores `${NPM_TOKEN}` in a project's `.npmrc`, so the line can't
+live here; CI writes the same line to the runner's `~/.npmrc`. The token
+never goes in a file in this repo. If
 `pnpm install` fails with E401 or E403, the cause is the token; see
 [PACKAGE-ACCESS.md][access] → Troubleshooting.
 

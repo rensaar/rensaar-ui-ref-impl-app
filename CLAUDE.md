@@ -52,7 +52,9 @@ you use a Next.js API.
 - Follow the library's
   [PACKAGE-ACCESS.md](https://github.com/rensaar/rensaar-ui/blob/main/docs/PACKAGE-ACCESS.md).
   The person creates and pastes the token. Never ask for it, read it, print
-  it or write it to a file; `.npmrc` uses `${NPM_TOKEN}` only. Run installs
+  it or write it to a file. The repo's `.npmrc` holds only the registry;
+  the auth line, naming `${NPM_TOKEN}`, is in `~/.npmrc` (pnpm ignores it in
+  a project `.npmrc`). Run installs
   through `zsh -i -c '…'` if your shell doesn't load the person's profile.
 - Check current versions with `npm view <pkg> version` before adding a
   dependency.
