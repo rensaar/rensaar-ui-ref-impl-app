@@ -167,23 +167,26 @@ streaming, forms, preventing flash before hydration).
 ## 7. Repo layout
 
 ```
+domain/invoicing/          pure rules: Invoice, Money, InvoiceId, errors, the repository port
+application/invoicing/     use cases (queries, commands), ports, views
+infrastructure/            adapters: in-memory repository, seed, console notifier
+server/                    composition root (server-only): cached reads, writes, fault hook
 app/
-  layout.tsx            html, ThemeScript, ThemeProvider, metadata
-  global-error.tsx  not-found.tsx  icon.svg
+  layout.tsx               html, ThemeScript, ThemeProvider, metadata
+  global-error.tsx  not-found.tsx  icon.svg  globals.css
   (app)/
-    layout.tsx          AppShell + sidebar, ToastProvider
-    page.tsx  loading.tsx  error.tsx           dashboard
+    layout.tsx             AppShell + sidebar, ToastProvider
+    page.tsx  loading.tsx  error.tsx            dashboard
     invoices/
-      page.tsx  loading.tsx  error.tsx
-      new/page.tsx  actions.ts
-      [id]/page.tsx  not-found.tsx
-    settings/page.tsx  loading.tsx
-components/             app-level compositions (sidebar, figure card, invoice table)
-lib/data/               server-only data access + seed
-lib/validation/         Zod schemas shared by form and action
-e2e/                    Playwright specs
+      page.tsx  loading.tsx  error.tsx  actions.ts
+      new/page.tsx
+      [id]/page.tsx  not-found.tsx  error.tsx
+    settings/page.tsx
+components/                compositions of @rensaar/ui (sidebar, figures, invoice list and table)
+lib/                       Zod validation, URL search params, formatting
+e2e/                       Playwright specs (pages, states, flows) with axe
 .github/workflows/ci.yml  renovate.json  .npmrc  .nvmrc
-README.md  AGENTS.md  CLAUDE.md  docs/PLAN.md
+README.md  CLAUDE.md  AGENTS.md  docs/ (PLAN, ARCHITECTURE, DEVELOPMENT)
 ```
 
 `AGENTS.md` is the block `next dev` writes (Next.js asks for it to be
@@ -199,17 +202,30 @@ The README's "Getting started" and `CLAUDE.md` both link the library's
 
 ## 8. Library findings (one release fixes them all)
 
-Every problem the app finds in `rensaar-ui` goes here. They are fixed together
-on one branch there and shipped in one release (1.1.0 if any adds behaviour);
-the app then moves to it and drops any workaround. Updated as the build goes.
+Every problem the app finds in `rensaar-ui` goes here, with a
+`TODO(finding N)` at each workaround in the code. They are filed as a few
+grouped issues on `rensaar/rensaar-ui` (not one per finding: A is
+[#3](https://github.com/rensaar/rensaar-ui/issues/3), B
+[#4](https://github.com/rensaar/rensaar-ui/issues/4), C
+[#5](https://github.com/rensaar/rensaar-ui/issues/5), D
+[#6](https://github.com/rensaar/rensaar-ui/issues/6)), fixed on one
+branch there and shipped in one release; then the app moves to it and drops
+the workarounds.
 
-| #   | Finding                                                                                                                                                                                                                                  | Kind              | Fix                                                                                                                                                              |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | README's Next.js Tailwind step uses `@tailwindcss/postcss`; Next 16.5 and `create-next-app` use the Turbopack loader `@tailwindcss/turbopack` in `next.config.ts` (PostCSS is for webpack/Rspack builds). The smoke test checks PostCSS. | docs, test        | README and the smoke test's Next.js app use the Turbopack loader; PostCSS kept as the webpack/Rspack note.                                                       |
-| 2   | README's install step doesn't add `lucide-react`, which `SidebarLink`, `EmptyState` and `Icon` take.                                                                                                                                     | docs              | Add it to step 3.                                                                                                                                                |
-| 3   | `Combobox`, `MultiCombobox`, `DatePicker` and `DateRangePicker` can't be used in a plain `<form>`: a `name` lands on the visible text input, so the form submits the label or the formatted date, not the value.                         | bug (forms)       | With `name`, render hidden input(s) carrying the value (option `value`; ISO `YYYY-MM-DD`; range as `name` + `-start`/`-end` or two names). Test with `FormData`. |
-| 5   | `EmptyState`'s `titleLevel` stops at 2, so a page that is only an empty state (a 404) can't make it its `h1`.                                                                                                                            | API gap           | Allow `titleLevel={1}`; the look stays `heading-5`.                                                                                                              |
-| 4   | No skip link in the App shell. The `nav`/`main` landmarks satisfy WCAG 2.4.1, but keyboard users without a screen reader must tab through the sidebar on every page. The design system is silent.                                        | a11y (brand call) | Ask first: its look is a design-system decision.                                                                                                                 |
+| #   | Finding                                                                                                                                                                                              | Kind      | Issue group |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ----------- |
+| 1   | README's Next.js step uses `@tailwindcss/postcss`; Next 16.5 and `create-next-app` use the Turbopack loader `@tailwindcss/turbopack` in `next.config.ts`. The smoke test checks only PostCSS.        | docs/test | A           |
+| 2   | README's install step doesn't add `lucide-react`, which `SidebarLink`, `EmptyState` and `Icon` take.                                                                                                 | docs      | A           |
+| 3   | `Combobox`, `MultiCombobox`, `DatePicker`, `DateRangePicker` can't be used in a plain `<form>`: `name` lands on the visible text input, so the form submits the label or formatted date.             | bug       | B           |
+| 4   | No skip link in the App shell; the design system is silent.                                                                                                                                          | DS call   | D           |
+| 5   | `EmptyState`'s `titleLevel` stops at 2: a page that is only an empty state (a 404) can't make it its `h1`.                                                                                           | API       | C           |
+| 6   | `PagePrevious`/`PageNext` ignore `asChild` (their children are replaced by the chevron), so they can't wrap a router `Link`.                                                                         | bug       | C           |
+| 7   | The design system has no small-screen pattern for tabular records: `table-min-width` (480px) makes every table scroll sideways on a 360px phone. The app uses a list on phones.                      | DS call   | D           |
+| 8   | ~~`THEME_STORAGE_KEY` isn't exported.~~ It is (`@rensaar/ui/theme-provider`); withdrawn.                                                                                                             | —         | —           |
+| 9   | `Checkbox` / `TableSelectCell`: the decorative box (`aria-hidden` span) sits over the input and takes the pointer events, so `locator.check()` in Playwright never lands. Add `pointer-events-none`. | bug       | C           |
+
+Also for the library, not app-facing: `ci.yml` uses action tags while
+`release.yml` pins SHAs (added to issue #2).
 
 Not library problems, noted: Next's ESLint plugins declare peers up to ESLint
 9 while `create-next-app` installs ESLint 10 (upstream); pnpm's one-day
@@ -238,6 +254,8 @@ Decided 13 Dec 2026: 1, 2 and 3 as recommended. 4 is open until CI is pushed.
    packages; Renovate can then test a release the same day), or wait a day
    after each release?
 6. **Skip link** (finding 4): add one to the design system's App shell?
+7. **Phone layout for tables** (finding 7): adopt the app's list as a design
+   system pattern, or another?
 
 ## 10. Order of work
 
