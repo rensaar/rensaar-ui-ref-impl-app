@@ -69,3 +69,21 @@ test("an invoice that doesn't exist is a 404 inside the shell", async ({
   );
   await expect(page.getByRole("link", { name: "All invoices" })).toBeVisible();
 });
+
+test("the skip link passes the sidebar to the page", async ({ page }) => {
+  await page.goto("/invoices");
+  const skip = page.getByRole("link", { name: "Skip to content" });
+  // Hidden until a keyboard reaches it; it is the first thing it reaches.
+  await expect(skip).not.toBeInViewport();
+  await page.keyboard.press("Tab");
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
+  // The next Tab lands in the page, not the sidebar.
+  await page.keyboard.press("Tab");
+  const inMain = await page.evaluate(
+    () => document.activeElement?.closest("main") !== null,
+  );
+  expect(inMain).toBe(true);
+});

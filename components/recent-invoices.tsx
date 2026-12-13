@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   Amount,
   NumCell,
+  RecordList,
   Table,
   TableBody,
   TableCell,
@@ -12,7 +13,7 @@ import {
 } from "@rensaar/ui";
 import { getRecentInvoices } from "@/server/invoicing";
 import { formatDate } from "@/lib/format";
-import { InvoiceRow, InvoiceRows } from "./invoices/invoice-rows";
+import { InvoiceRecord } from "./invoices/invoice-rows";
 import { StatusTag } from "./status-tag";
 
 export const RECENT_COLUMNS = [
@@ -28,11 +29,11 @@ export async function RecentInvoices() {
   return (
     <>
       <div className="tablet:hidden">
-        <InvoiceRows label="Recent invoices">
+        <RecordList aria-label="Recent invoices">
           {rows.map((i) => (
-            <InvoiceRow key={i.id} invoice={i} date="issued" />
+            <InvoiceRecord key={i.id} invoice={i} date="issued" />
           ))}
-        </InvoiceRows>
+        </RecordList>
       </div>
       <TableWrap label="Recent invoices" className="hidden tablet:block">
         <Table>

@@ -134,7 +134,7 @@ designed for it:
 
 - **App shell:** a sheet behind the menu button on mobile, a rail of icons on
   tablet, the full sidebar on desktop.
-- **Invoices:** a list on phones (`components/invoices/invoice-rows.tsx`).
+- **Invoices:** a Record list on phones (the design system's pattern since 1.10; `components/invoices/invoice-rows.tsx` maps an invoice to a record).
   The design system keeps a table at least `table-min-width` (480px) wide and
   scrolls it sideways below that. From tablet up, the full table with sort
   headers. On phones, a "Sort by" select stands in for the headers.
