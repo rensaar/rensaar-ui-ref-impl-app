@@ -44,7 +44,7 @@ test("bulk mark paid changes payable invoices and explains the rest", async ({
   await expect(bar).toContainText("2 selected");
   await bar.getByRole("button", { name: /Mark paid/ }).click();
   await expect(
-    page.getByText(/1 invoice marked paid\. 1 left as they were/),
+    page.getByText(/^1 invoice marked paid\. 1 left as they were/),
   ).toBeVisible();
 
   await page.goto(`/invoices/${payable}`);
@@ -60,7 +60,9 @@ test("deleting asks first and removes only drafts", async ({ page }, info) => {
   await expect(dialog).toContainText("Delete 1 draft invoice?");
   await expectAccessible(page);
   await dialog.getByRole("button", { name: "Delete drafts" }).click();
-  await expect(page.getByText("1 invoice deleted.")).toBeVisible();
+  await expect(
+    page.getByText("1 invoice deleted.", { exact: true }),
+  ).toBeVisible();
   await page.goto(`/invoices/${draft}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Invoice not found",
@@ -85,7 +87,9 @@ test("the reminder dialog validates on the server and confirms", async ({
   await dialog.getByRole("button", { name: "Send reminder" }).click();
   await expect(dialog).toBeHidden();
   await expect(
-    page.getByText("Reminder sent to accounts@example.com."),
+    page.getByText("Reminder sent to accounts@example.com.", {
+      exact: true,
+    }),
   ).toBeVisible();
 });
 
