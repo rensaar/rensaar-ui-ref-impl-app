@@ -44,8 +44,10 @@ test("bulk mark paid changes payable invoices and explains the rest", async ({
   await expect(bar).toContainText("2 selected");
   await bar.getByRole("button", { name: /Mark paid/ }).click();
   await expect(
-    page.getByText(/^1 invoice marked paid\. 1 not changed/),
+    page.getByText("1 invoice marked paid", { exact: true }),
   ).toBeVisible();
+  // The second line says what was left alone, and why.
+  await expect(page.getByText(/^1 not changed\. \S/)).toBeVisible();
 
   await page.goto(`/invoices/${payable}`);
   await expect(page.getByText("Paid", { exact: true })).toBeVisible();
@@ -61,7 +63,7 @@ test("deleting asks first and removes only drafts", async ({ page }, info) => {
   await expectAccessible(page);
   await dialog.getByRole("button", { name: "Delete drafts" }).click();
   await expect(
-    page.getByText("1 invoice deleted.", { exact: true }),
+    page.getByText("1 invoice deleted", { exact: true }),
   ).toBeVisible();
   await page.goto(`/invoices/${draft}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
@@ -86,10 +88,9 @@ test("the reminder dialog validates on the server and confirms", async ({
     .fill("Invoice INV-2026-0140 is past due; please pay this week.");
   await dialog.getByRole("button", { name: "Send reminder" }).click();
   await expect(dialog).toBeHidden();
+  await expect(page.getByText("Reminder sent", { exact: true })).toBeVisible();
   await expect(
-    page.getByText("The reminder has been sent to accounts@example.com.", {
-      exact: true,
-    }),
+    page.getByText("accounts@example.com", { exact: true }),
   ).toBeVisible();
 });
 
@@ -121,9 +122,7 @@ test("the new invoice form shows every error, then saves a draft", async ({
   await page.getByRole("button", { name: "Save draft" }).click();
 
   await expect(page).toHaveURL(/\/invoices\/INV-2026-\d{4}\?created=1$/);
-  await expect(
-    page.getByText(/^Draft INV-2026-\d{4} has been saved\.$/),
-  ).toBeVisible();
+  await expect(page.getByText("Draft saved", { exact: true })).toBeVisible();
   await expect(page.getByText("₹ 4,82,500")).toBeVisible();
 });
 
