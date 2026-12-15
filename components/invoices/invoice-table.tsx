@@ -90,11 +90,7 @@ function summarise(message: Plural, result: BulkActionResult): Outcome {
 /** How many of the chosen invoices an action will change, if not all. */
 function Only({ count, of }: { count: number; of: number }) {
   if (count === 0 || count === of) return null;
-  return (
-    <span className="hidden tablet:inline">
-      {fill(text.bulk.only, { count })}
-    </span>
-  );
+  return <span>{fill(text.bulk.only, { count })}</span>;
 }
 
 /**
@@ -282,15 +278,14 @@ export function InvoiceTable({
       </TableWrap>
 
       {/* It floats at the foot of the screen, so choosing a row never moves
-          the table under the pointer. TODO(finding 15): a phone drops the icons
-          and counts, or the bar's close button wraps to a second row. */}
+          the table under the pointer. */}
       {chosen.length > 0 ? (
         <BulkBar count={chosen.length} onClear={() => setChosen([])}>
           <BulkBarAction
             disabled={payable === 0 || pending}
             onClick={() => run("paid", markInvoicesPaid)}
           >
-            <Icon icon={CircleCheck} className="hidden tablet:block" />
+            <Icon icon={CircleCheck} />
             {text.bulk.markPaid}
             <Only count={payable} of={chosen.length} />
           </BulkBarAction>
@@ -298,7 +293,7 @@ export function InvoiceTable({
             disabled={deletable === 0 || pending}
             onClick={() => setConfirming(true)}
           >
-            <Icon icon={Trash2} className="hidden tablet:block" />
+            <Icon icon={Trash2} />
             {text.bulk.deleteDrafts}
             <Only count={deletable} of={chosen.length} />
           </BulkBarAction>

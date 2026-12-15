@@ -135,7 +135,7 @@ changing code, or the tests run against the old build.
 
 | Rule                    | Where                                    | Stops                                                                             | Doesn't see                                                                 |
 | ----------------------- | ---------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `rensaar/no-literals`   | every `.ts` and `.tsx` file except tests | a hex or `rgb()` colour, a px size, an arbitrary Tailwind value such as `p-[4px]` | `hwb()` (PLAN §8, finding 16)                                               |
+| `rensaar/no-literals`   | every `.ts` and `.tsx` file except tests | a hex or `rgb()` colour, a px size, an arbitrary Tailwind value such as `p-[4px]` | a named colour, such as `red`                                               |
 | `react/jsx-no-literals` | `.tsx` files in `app/` and `components/` | text between tags that isn't from the catalog                                     | text in props (`label="…"`), objects and `.ts` files: look for it in review |
 
 ## Upgrading
