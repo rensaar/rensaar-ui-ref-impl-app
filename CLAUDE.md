@@ -55,6 +55,10 @@ you use a Next.js API.
   (`react-hooks/set-state-in-effect`) is on. React to an action's result
   inside the action wrapper, and use `useSyncExternalStore` for browser-only
   values.
+- **Tests test logic.** A rule, a calculation, parsing, or a flow that can
+  break. No test for coverage's sake, and none that is vague, trivial or a
+  repeat of one here or in `@rensaar/ui`. See
+  [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#what-gets-a-test).
 - **Never weaken a check.** Don't disable a lint rule, test or axe rule. If
   a check fails and can't be fixed cleanly, stop and report.
 

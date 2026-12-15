@@ -91,7 +91,7 @@ with `pnpm exec playwright install chromium`.
 | `pnpm start`     | Serve the production build                                                                                                  |
 | `pnpm lint`      | ESLint: Next.js and React Compiler rules, the layer boundaries, design-system values only, and no literal text; no warnings |
 | `pnpm typecheck` | Generate route types (`next typegen`), then `tsc --noEmit`                                                                  |
-| `pnpm test`      | Vitest: domain rules, use cases and the message helpers, no browser                                                         |
+| `pnpm test`      | Vitest: domain rules, use cases, parsing and messages, no browser                                                           |
 | `pnpm test:e2e`  | Playwright and axe against a production build, three widths, two themes                                                     |
 | `pnpm format`    | Prettier, write (`format:check` only checks)                                                                                |
 

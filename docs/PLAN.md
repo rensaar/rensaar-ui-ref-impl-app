@@ -132,6 +132,9 @@ streaming, forms, preventing flash before hydration).
 
 ## 5. Tests
 
+What deserves a test is in [DEVELOPMENT.md](DEVELOPMENT.md#what-gets-a-test).
+The theme tests planned here were removed on 16 Dec 2026: `@rensaar/ui` has them.
+
 - **Playwright**, against `next build && next start` (production), in
   Chromium, at 360 / 768 / 1280.
   - Every page: loads, has one `h1`, no console errors, **axe passes in light
@@ -140,8 +143,6 @@ streaming, forms, preventing flash before hydration).
   - Table: sort, select, bulk delete through the dialog, toast, URL state.
   - Form: submit empty → errors and focus on the summary; fill → success.
     Also with JavaScript disabled.
-  - Theme: choose Dark, reload → no flash (the `<html>` attribute is set
-    before first paint), choice kept.
   - Errors: unknown invoice → not-found page; a forced failure → the
     section's error boundary, **Try again** recovers. The failure is
     injected only when the test server runs with

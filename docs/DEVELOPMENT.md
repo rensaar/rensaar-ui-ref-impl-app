@@ -37,7 +37,7 @@ Day-to-day work on this app. For first-time setup see
 Work from the inside out. Each step has its own check.
 
 1. **Domain.** Add the rule to `domain/<context>/` with a unit test next to
-   it (`*.test.ts`), e.g. "an invoice can be cancelled only before it is
+   it (`*.test.ts`; see [What gets a test](#what-gets-a-test)), e.g. "an invoice can be cancelled only before it is
    paid". Throw a `DomainError` with a code when the rule is broken: add the
    code to `DomainErrorCode`, and its words to `refusals` in
    `messages/en.json` (the typecheck fails until you do).
@@ -67,17 +67,39 @@ Work from the inside out. Each step has its own check.
    - Give skeletons the frame of what they stand in for.
 8. **Every width.** Check 360, 768 and 1280 px in both themes. A phone layout
    is designed, not squeezed.
-9. **Tests.** Add the flow to `e2e/`, and the page to `PAGES` in
+9. **Tests.** Add the flow to `e2e/` if it crosses layers, and the page to `PAGES` in
    `e2e/pages.spec.ts`, which runs axe on it.
 
 ## Testing
 
-| Layer        | Tool             | Where                      | Runs in                      |
-| ------------ | ---------------- | -------------------------- | ---------------------------- |
-| Domain rules | Vitest           | `domain/**/*.test.ts`      | milliseconds, no browser     |
-| Use cases    | Vitest, fakes    | `application/**/*.test.ts` | milliseconds                 |
-| Messages     | Vitest           | `lib/**/*.test.ts`         | milliseconds                 |
-| Pages, flows | Playwright + axe | `e2e/*.spec.ts`            | a production build, 3 widths |
+### What gets a test
+
+Tests check logic: a rule, a calculation, parsing, or a flow that crosses
+layers. Before you add one, name the bug in our code that would make it fail.
+If you can't, don't write it.
+
+- **Test each thing once, at the lowest layer that can show it.** Cases and
+  limits go in unit tests. An end-to-end test proves that a flow works, not
+  every case of it.
+- **Leave out:**
+  - what a library already tests: `@rensaar/ui` parts, the theme, the skip
+    link, Next.js;
+  - what can't really break: a link's address, a fixed string, a default;
+  - tests written to raise coverage. There is no coverage target.
+- **Assert the result exactly:** the id, the amount, the refusal's code. "It
+  rendered" or "it didn't throw" is not a result.
+- **The one exception** is the page checks in `e2e/pages.spec.ts` (axe, sideways
+  scroll, script errors). They are not logic: they hold the accessibility and
+  phone rules, and make this app the smoke test for `@rensaar/ui` releases.
+
+### How they run
+
+| Layer             | Tool             | Where                      | Runs in                      |
+| ----------------- | ---------------- | -------------------------- | ---------------------------- |
+| Domain rules      | Vitest           | `domain/**/*.test.ts`      | milliseconds, no browser     |
+| Use cases         | Vitest, fakes    | `application/**/*.test.ts` | milliseconds                 |
+| Parsing, messages | Vitest           | `lib/**/*.test.ts`         | milliseconds                 |
+| Pages, flows      | Playwright + axe | `e2e/*.spec.ts`            | a production build, 3 widths |
 
 The e2e server has three settings that a normal build never has:
 
