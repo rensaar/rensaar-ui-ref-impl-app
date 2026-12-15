@@ -2,6 +2,9 @@
 
 import { useEffect } from "react";
 import { Button, CableRouteArt, SystemPage } from "@rensaar/ui";
+import { fill, messages } from "@/lib/messages";
+
+const text = messages.states;
 
 // An error on a public page. The bar and footer stay, so the person can try
 // again or go elsewhere.
@@ -22,16 +25,17 @@ export default function MarketingError({
       className="min-h-full"
       art={<CableRouteArt />}
       code="500"
-      title="Page not loaded"
+      title={text.pageNotLoaded}
       actions={
         <Button variant="primary" onClick={() => retry()}>
-          Try again
+          {text.tryAgain}
         </Button>
       }
-      meta={`Reference: ${error.digest ?? "none"}`}
+      meta={fill(text.reference, {
+        reference: error.digest ?? text.noReference,
+      })}
     >
-      This page could not be loaded. The fault is ours. Try again. If it happens
-      again, quote the reference below.
+      {text.pageNotLoadedDetail}
     </SystemPage>
   );
 }

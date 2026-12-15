@@ -1,5 +1,8 @@
 import { Amount, Skeleton, StatCard, StatGrid } from "@rensaar/ui";
+import { messages, plural } from "@/lib/messages";
 import { getSummary } from "@/server/invoicing";
+
+const text = messages.dashboard.figures;
 
 /**
  * A full amount in rupees doesn't fit half a phone's width, so each figure
@@ -12,21 +15,21 @@ const COLUMNS = "grid-cols-1 tablet:grid-cols-2";
 export async function Figures() {
   const s = await getSummary();
   const figures = [
-    { label: "Billed", value: s.billed, note: "Sent, paid and overdue" },
-    { label: "Received", value: s.received, note: "Paid invoices" },
+    { label: text.billed, value: s.billed, note: text.billedNote },
+    { label: text.received, value: s.received, note: text.receivedNote },
     {
-      label: "Outstanding",
+      label: text.outstanding,
       value: s.outstanding,
-      note: "Billed, not yet paid",
+      note: text.outstandingNote,
     },
     {
-      label: "Overdue",
+      label: text.overdue,
       value: s.overdue,
-      note: `${String(s.overdueCount)} ${s.overdueCount === 1 ? "invoice" : "invoices"} past the due date`,
+      note: plural(text.overdueNote, s.overdueCount),
     },
   ];
   return (
-    <StatGrid role="list" aria-label="Headline figures" className={COLUMNS}>
+    <StatGrid role="list" aria-label={text.label} className={COLUMNS}>
       {figures.map((f) => (
         <StatCard
           key={f.label}
@@ -46,17 +49,19 @@ export function FiguresSkeleton() {
     <StatGrid
       role="group"
       aria-busy="true"
-      aria-label="Loading headline figures"
+      aria-label={text.loading}
       className={COLUMNS}
     >
-      {["Billed", "Received", "Outstanding", "Overdue"].map((label) => (
-        <StatCard
-          key={label}
-          label={label}
-          value={<Skeleton className="inline-block h-6 w-2/3" />}
-          period={<Skeleton variant="text" className="w-1/2" />}
-        />
-      ))}
+      {[text.billed, text.received, text.outstanding, text.overdue].map(
+        (label) => (
+          <StatCard
+            key={label}
+            label={label}
+            value={<Skeleton className="inline-block h-6 w-2/3" />}
+            period={<Skeleton variant="text" className="w-1/2" />}
+          />
+        ),
+      )}
     </StatGrid>
   );
 }

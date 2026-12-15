@@ -1,4 +1,10 @@
-import { toRupees, type Invoice, type InvoiceStatus } from "@/domain/invoicing";
+import {
+  toRupees,
+  type Invoice,
+  type InvoiceId,
+  type InvoiceStatus,
+  type Refusal,
+} from "@/domain/invoicing";
 
 // What the UI gets: plain, serialisable data. Money becomes rupees here, at
 // the edge; the domain keeps paise.
@@ -62,6 +68,12 @@ export interface Summary {
   outstanding: number;
   overdue: number;
   overdueCount: number;
+}
+
+/** What a bulk command did: which ids changed, and why the others didn't. */
+export interface BulkResult {
+  done: InvoiceId[];
+  refused: { id: string; reason: Refusal }[];
 }
 
 export const PAGE_SIZE = 10;

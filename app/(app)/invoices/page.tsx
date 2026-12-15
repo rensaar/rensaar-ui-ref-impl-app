@@ -1,18 +1,22 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { INVOICE_COLUMNS } from "@/components/invoices/columns";
 import { InvoiceFilters } from "@/components/invoices/invoice-filters";
 import { InvoicePagination } from "@/components/invoices/invoice-pagination";
 import { InvoiceTable } from "@/components/invoices/invoice-table";
 import { NewInvoiceButton } from "@/components/invoices/new-invoice-button";
 import { Page } from "@/components/page";
 import { TableSkeleton } from "@/components/table-skeleton";
+import { messages } from "@/lib/messages";
 import { parseInvoiceQuery } from "@/lib/search";
 import { maybeFail } from "@/server/faults";
 import { getInvoicePage } from "@/server/invoicing";
 
-export const metadata: Metadata = { title: "Invoices" };
+const title = messages.nav.invoices;
 
-const COLUMNS = ["", "Invoice", "Client", "Status", "Due", "Amount"];
+export const metadata: Metadata = { title };
+
+const COLUMNS = ["", ...INVOICE_COLUMNS.map((c) => c.label)];
 
 async function InvoiceList({
   searchParams,
@@ -41,10 +45,14 @@ async function InvoiceList({
 // shell are sent at once.
 export default function InvoicesPage({ searchParams }: PageProps<"/invoices">) {
   return (
-    <Page title="Invoices" action={<NewInvoiceButton />}>
+    <Page title={title} action={<NewInvoiceButton />}>
       <Suspense
         fallback={
-          <TableSkeleton label="invoices" columns={COLUMNS} rows={10} />
+          <TableSkeleton
+            label={messages.invoices.loading}
+            columns={COLUMNS}
+            rows={10}
+          />
         }
       >
         <InvoiceList searchParams={searchParams} />

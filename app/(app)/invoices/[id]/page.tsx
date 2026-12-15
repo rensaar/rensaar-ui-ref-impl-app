@@ -16,9 +16,11 @@ import { ReminderDialog } from "@/components/invoices/reminder-dialog";
 import { Page } from "@/components/page";
 import { StatusBadge } from "@/components/status-badge";
 import { formatDate } from "@/lib/format";
+import { messages } from "@/lib/messages";
 import { getInvoice } from "@/server/invoicing";
 
-const PARENT = { href: "/invoices", label: "Invoices" } as const;
+const text = messages.invoice;
+const PARENT = { href: "/invoices", label: messages.nav.invoices } as const;
 
 export async function generateMetadata({
   params,
@@ -36,7 +38,7 @@ function Facts({ facts }: { facts: readonly [string, ReactNode][] }) {
           {facts.map(([label, value]) => (
             <DescriptionItem key={label}>
               <DescriptionTerm>{label}</DescriptionTerm>
-              <DescriptionDetails numeric={label === "Amount"}>
+              <DescriptionDetails numeric={label === text.amount}>
                 {value}
               </DescriptionDetails>
             </DescriptionItem>
@@ -71,10 +73,10 @@ async function InvoiceDetail({
     >
       <Facts
         facts={[
-          ["Client", invoice.client],
-          ["Amount", <Amount key="amount" value={invoice.amount} />],
-          ["Issued", formatDate(invoice.issued)],
-          ["Due", formatDate(invoice.due)],
+          [text.client, invoice.client],
+          [text.amount, <Amount key="amount" value={invoice.amount} />],
+          [text.issued, formatDate(invoice.issued)],
+          [text.due, formatDate(invoice.due)],
         ]}
       />
       <Suspense>
@@ -103,10 +105,10 @@ function DetailSkeleton() {
     >
       <Facts
         facts={[
-          ["Client", value],
-          ["Amount", value],
-          ["Issued", value],
-          ["Due", value],
+          [text.client, value],
+          [text.amount, value],
+          [text.issued, value],
+          [text.due, value],
         ]}
       />
     </Page>

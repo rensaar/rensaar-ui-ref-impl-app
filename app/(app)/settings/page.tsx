@@ -12,8 +12,16 @@ import {
   ThemeSwitch,
 } from "@rensaar/ui";
 import { Page } from "@/components/page";
+import { Sentence } from "@/components/sentence";
+import { messages } from "@/lib/messages";
 
-export const metadata: Metadata = { title: "Settings" };
+const text = messages.settings;
+const title = messages.nav.settings;
+// Names, not words: the same in every language.
+const UI = "@rensaar/ui";
+const TOKENS = "@rensaar/tokens";
+
+export const metadata: Metadata = { title };
 
 /** One group of settings: what it is about beside its card. */
 function Section({
@@ -45,34 +53,31 @@ function Section({
 // Static: no data, so it is prerendered at build time.
 export default function SettingsPage() {
   return (
-    <Page title="Settings">
+    <Page title={title}>
       <Tabs defaultValue="appearance">
-        <TabList aria-label="Settings">
-          <Tab value="appearance">Appearance</Tab>
-          <Tab value="about">About</Tab>
+        <TabList aria-label={title}>
+          <Tab value="appearance">{text.appearance}</Tab>
+          <Tab value="about">{text.about}</Tab>
         </TabList>
         <TabPanel value="appearance" className="pt-6">
-          <Section
-            title="Light or dark"
-            description="System follows the device’s setting."
-          >
+          <Section title={text.theme} description={text.themeDetail}>
             <ThemeSwitch display="label" />
           </Section>
         </TabPanel>
         <TabPanel value="about" className="grid gap-8 pt-6">
-          <Section
-            title="Rensaar reference app"
-            description="What every Rensaar web app starts from."
-          >
+          <Section title={messages.app.name} description={text.appDetail}>
             <Text>
-              Built only from <code>@rensaar/ui</code> and{" "}
-              <code>@rensaar/tokens</code>, as every Rensaar web app should be.
+              <Sentence
+                message={text.builtFrom}
+                values={{
+                  ui: <code>{UI}</code>,
+                  tokens: <code>{TOKENS}</code>,
+                }}
+              />
             </Text>
           </Section>
-          <Section title="Data" description="Every figure here is sample data.">
-            <Text>
-              Invoices live in memory on the server and reset when it restarts.
-            </Text>
+          <Section title={text.data} description={text.dataDetail}>
+            <Text>{text.dataStore}</Text>
           </Section>
         </TabPanel>
       </Tabs>

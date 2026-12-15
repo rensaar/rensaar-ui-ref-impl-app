@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Amount, RecordLink, RecordListItem } from "@rensaar/ui";
 import type { InvoiceView } from "@/application/invoicing/views";
 import { formatDate } from "@/lib/format";
+import { fill, messages } from "@/lib/messages";
 import { StatusBadge } from "../status-badge";
 
 /**
@@ -36,7 +37,12 @@ export function InvoiceRecord({
       meta={[
         invoice.client,
         <Amount key="amount" value={invoice.amount} />,
-        `${date === "due" ? "Due" : "Issued"} ${formatDate(invoice[date])}`,
+        fill(
+          date === "due" ? messages.invoice.dueOn : messages.invoice.issuedOn,
+          {
+            date: formatDate(invoice[date]),
+          },
+        ),
       ]}
     />
   );

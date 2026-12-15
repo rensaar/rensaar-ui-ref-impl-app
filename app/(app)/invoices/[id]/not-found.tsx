@@ -9,6 +9,9 @@ import {
   NoResultsArt,
   SystemPage,
 } from "@rensaar/ui";
+import { messages } from "@/lib/messages";
+
+const text = messages.invoice;
 
 // Inside the app the shell stays around the message.
 export default function InvoiceNotFound() {
@@ -17,9 +20,9 @@ export default function InvoiceNotFound() {
       <AppShellHeader>
         <Breadcrumb>
           <BreadcrumbLink asChild>
-            <Link href="/invoices">Invoices</Link>
+            <Link href="/invoices">{messages.nav.invoices}</Link>
           </BreadcrumbLink>
-          <BreadcrumbPage>Not found</BreadcrumbPage>
+          <BreadcrumbPage>{text.notFoundShort}</BreadcrumbPage>
         </Breadcrumb>
       </AppShellHeader>
       <AppShellBody className="grid">
@@ -27,15 +30,14 @@ export default function InvoiceNotFound() {
           className="min-h-full"
           art={<NoResultsArt />}
           code="404"
-          title="Invoice not found"
+          title={text.notFound}
           actions={
             <Button asChild variant="primary">
-              <Link href="/invoices">All invoices</Link>
+              <Link href="/invoices">{messages.nav.allInvoices}</Link>
             </Button>
           }
         >
-          No invoice has that number. It may have been deleted as a draft, or
-          the number is mistyped.
+          {text.notFoundDetail}
         </SystemPage>
       </AppShellBody>
     </>

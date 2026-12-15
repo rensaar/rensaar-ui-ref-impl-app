@@ -58,14 +58,14 @@ describe("an invoice", () => {
   });
   it("can't be due before it is issued", () => {
     expect(() => draftInvoice({ ...base, due: "2026-11-30" })).toThrow(
-      /before the issue date/,
+      /due-before-issue/,
     );
   });
   it("is paid only once sent or overdue", () => {
     expect(markPaid(withStatus("sent")).status).toBe("paid");
     expect(markPaid(withStatus("overdue")).status).toBe("paid");
-    expect(() => markPaid(withStatus("draft"))).toThrow(/send it before/);
-    expect(() => markPaid(withStatus("paid"))).toThrow(/already paid/);
+    expect(() => markPaid(withStatus("draft"))).toThrow(/not-sent/);
+    expect(() => markPaid(withStatus("paid"))).toThrow(/already-paid/);
   });
   it("is deleted only as a draft", () => {
     expect(canBeDeleted(withStatus("draft"))).toBe(true);

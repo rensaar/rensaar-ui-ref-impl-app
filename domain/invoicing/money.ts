@@ -8,19 +8,10 @@ export type Money = { readonly paise: number } & { readonly [brand]: "Money" };
 const MAX_PAISE = 100_00_00_000 * 100;
 
 export function rupees(amount: number): Money {
-  if (!Number.isFinite(amount))
-    throw new DomainError("invalid-amount", "The amount must be a number.");
+  if (!Number.isFinite(amount)) throw new DomainError("amount-not-a-number");
   const paise = Math.round(amount * 100);
-  if (paise <= 0)
-    throw new DomainError(
-      "invalid-amount",
-      "The amount must be more than zero.",
-    );
-  if (paise > MAX_PAISE)
-    throw new DomainError(
-      "invalid-amount",
-      "The amount is more than ₹ 100 crore. Check the amount.",
-    );
+  if (paise <= 0) throw new DomainError("amount-not-positive");
+  if (paise > MAX_PAISE) throw new DomainError("amount-too-large");
   return { paise } as Money;
 }
 

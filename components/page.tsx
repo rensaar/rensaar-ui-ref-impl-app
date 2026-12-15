@@ -11,6 +11,7 @@ import {
   cn,
   PageHeader,
 } from "@rensaar/ui";
+import { messages } from "@/lib/messages";
 
 /**
  * The frame every app page uses. The bar says where the page sits; the page
@@ -50,7 +51,7 @@ export function Page({
           <BreadcrumbPage>{title}</BreadcrumbPage>
         </Breadcrumb>
         <Badge tone="outline" className="ml-auto shrink-0">
-          Sample data
+          {messages.app.sampleData}
         </Badge>
       </AppShellHeader>
       <AppShellBody

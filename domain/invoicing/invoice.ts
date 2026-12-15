@@ -30,15 +30,10 @@ export interface DraftInput {
 
 /** A new invoice always starts as a draft, due on or after its issue date. */
 export function draftInvoice(input: DraftInput): Invoice {
-  if (!input.client.trim())
-    throw new DomainError("missing-client", "An invoice needs a client.");
-  if (!input.project.trim())
-    throw new DomainError("missing-project", "An invoice needs a project.");
+  if (!input.client.trim()) throw new DomainError("missing-client");
+  if (!input.project.trim()) throw new DomainError("missing-project");
   if (input.due < input.issued) {
-    throw new DomainError(
-      "due-before-issue",
-      "The due date is before the issue date.",
-    );
+    throw new DomainError("due-before-issue");
   }
   return { ...input, status: "draft" };
 }
@@ -51,10 +46,8 @@ export function canBePaid(invoice: Invoice): boolean {
 export function markPaid(invoice: Invoice): Invoice {
   if (!canBePaid(invoice)) {
     throw new DomainError(
-      "not-payable",
-      invoice.status === "paid"
-        ? `${invoice.id} is already paid.`
-        : `${invoice.id} is a draft; send it before marking it paid.`,
+      invoice.status === "paid" ? "already-paid" : "not-sent",
+      { id: invoice.id },
     );
   }
   return { ...invoice, status: "paid" };

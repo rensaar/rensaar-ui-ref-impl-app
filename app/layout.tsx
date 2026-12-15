@@ -1,16 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import { ThemeProvider, ThemeScript } from "@rensaar/ui";
 import { color } from "@rensaar/tokens";
+import { messages, pageTitle } from "@/lib/messages";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    template: "%s · Rensaar reference app",
-    default: "Rensaar reference app",
+    template: pageTitle("%s"),
+    default: messages.app.name,
   },
-  description:
-    "The reference implementation of a Rensaar web app, built only from @rensaar/ui.",
-  applicationName: "Rensaar reference app",
+  description: messages.app.description,
+  applicationName: messages.app.name,
   // A demo with sample data: keep it out of search results.
   robots: { index: false, follow: false },
 };

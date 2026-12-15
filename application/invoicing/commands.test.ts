@@ -83,7 +83,10 @@ describe("use cases", () => {
       "INV-2026-0002",
       "INV-2099-9999",
     ]);
-    expect(res.refused[0]?.reason).toMatch(/credit note/);
+    expect(res.refused.map((r) => r.reason.code)).toEqual([
+      "already-issued",
+      "not-found",
+    ]);
     expect(await repo.all()).toHaveLength(3);
   });
 
@@ -96,6 +99,10 @@ describe("use cases", () => {
     ]);
     expect(res.done).toEqual(["INV-2026-0002", "INV-2026-0004"]);
     expect(res.refused).toHaveLength(1);
+    expect(res.refused[0]?.reason).toMatchObject({
+      code: "not-sent",
+      values: { id: "INV-2026-0001" },
+    });
     const s = await summary(repo);
     expect(s.outstanding).toBe(0);
     expect(s.received).toBe(2_000 + 3_000 + 4_000);
@@ -108,6 +115,7 @@ describe("use cases", () => {
         await sendReminder(deps, {
           id: "INV-2026-0004",
           email: "a@example.com",
+          subject: "Reminder",
           message: "Please pay.",
         })
       ).ok,
@@ -117,6 +125,7 @@ describe("use cases", () => {
         await sendReminder(deps, {
           id: "INV-2026-0003",
           email: "a@example.com",
+          subject: "Reminder",
           message: "Please pay.",
         })
       ).ok,

@@ -10,15 +10,18 @@ import type {
   SortOrder,
 } from "@/application/invoicing/views";
 import { statusLabel } from "@/lib/format";
+import { messages } from "@/lib/messages";
 import { invoiceSearch } from "@/lib/search";
 
+const text = messages.invoices.filters;
+
 const SORTS: { value: `${SortKey}:${SortOrder}`; label: string }[] = [
-  { value: "due:descending", label: "Due date, latest first" },
-  { value: "due:ascending", label: "Due date, earliest first" },
-  { value: "amount:descending", label: "Amount, largest first" },
-  { value: "amount:ascending", label: "Amount, smallest first" },
-  { value: "client:ascending", label: "Client, A to Z" },
-  { value: "id:descending", label: "Invoice number, newest first" },
+  { value: "due:descending", label: text.dueLatest },
+  { value: "due:ascending", label: text.dueEarliest },
+  { value: "amount:descending", label: text.amountLargest },
+  { value: "amount:ascending", label: text.amountSmallest },
+  { value: "client:ascending", label: text.clientAToZ },
+  { value: "id:descending", label: text.numberNewest },
 ];
 
 /**
@@ -33,18 +36,18 @@ export function InvoiceFilters({ query }: { query: InvoiceQuery }) {
   const sort = `${query.sort}:${query.order}`;
   return (
     <div className="grid gap-4">
-      <PillGroup aria-label="Status">
+      <PillGroup aria-label={text.status}>
         {(["all", ...INVOICE_STATUSES] as const).map((status) => (
           <Pill
             key={status}
             pressed={query.status === status}
             onPressedChange={() => go({ ...query, status, page: 1 })}
           >
-            {status === "all" ? "All" : statusLabel[status]}
+            {status === "all" ? text.all : statusLabel[status]}
           </Pill>
         ))}
       </PillGroup>
-      <Field label="Sort by" className="tablet:hidden">
+      <Field label={text.sortBy} className="tablet:hidden">
         <Select
           value={SORTS.some((o) => o.value === sort) ? sort : "due:descending"}
           onChange={(e) => {

@@ -1,6 +1,9 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import type { BulkResult } from "@/application/invoicing/views";
+import type { DomainErrorCode } from "@/domain/invoicing";
+import { fill, messages, refusal } from "@/lib/messages";
 import * as invoicing from "@/server/invoicing";
 import {
   firstErrors,
@@ -17,26 +20,42 @@ import {
 
 export interface BulkActionResult {
   done: string[];
+  /** What was left alone, and why, in words. */
   refused: { id: string; reason: string }[];
+}
+
+/** A use case's result with its refusals put into words. */
+function inWords(result: BulkResult): BulkActionResult {
+  return {
+    done: result.done,
+    refused: result.refused.map((r) => ({
+      id: r.id,
+      reason: refusal(r.reason),
+    })),
+  };
 }
 
 const nothingChosen: BulkActionResult = {
   done: [],
-  refused: [{ id: "", reason: "Choose invoices first." }],
+  refused: [{ id: "", reason: messages.invoices.bulk.chooseFirst }],
 };
 
 export async function markInvoicesPaid(
   ids: unknown,
 ): Promise<BulkActionResult> {
   const parsed = invoiceIds.safeParse(ids);
-  return parsed.success ? invoicing.markPaid(parsed.data) : nothingChosen;
+  return parsed.success
+    ? inWords(await invoicing.markPaid(parsed.data))
+    : nothingChosen;
 }
 
 export async function deleteInvoiceDrafts(
   ids: unknown,
 ): Promise<BulkActionResult> {
   const parsed = invoiceIds.safeParse(ids);
-  return parsed.success ? invoicing.deleteDrafts(parsed.data) : nothingChosen;
+  return parsed.success
+    ? inWords(await invoicing.deleteDrafts(parsed.data))
+    : nothingChosen;
 }
 
 export type ReminderState =
@@ -60,12 +79,27 @@ export async function sendReminder(
   if (!parsed.success) {
     return { status: "error", errors: firstErrors(parsed.error), fields };
   }
-  const outcome = await invoicing.sendReminder(parsed.data);
+  const outcome = await invoicing.sendReminder({
+    ...parsed.data,
+    subject: fill(messages.reminder.subject, { id: parsed.data.id }),
+  });
   if (!outcome.ok) {
-    return { status: "error", errors: { form: outcome.error.message }, fields };
+    return {
+      status: "error",
+      errors: { form: refusal(outcome.error) },
+      fields,
+    };
   }
   return { status: "sent", to: outcome.value, at: Date.now() };
 }
+
+/** The field each refusal concerns; any other is about the whole form. */
+const FIELD_OF: Partial<Record<DomainErrorCode, NewInvoiceField>> = {
+  "amount-not-a-number": "amount",
+  "amount-not-positive": "amount",
+  "amount-too-large": "amount",
+  "due-before-issue": "due",
+};
 
 export interface CreateInvoiceState {
   errors: FieldErrors<NewInvoiceField | "form">;
@@ -113,13 +147,8 @@ export async function createInvoice(
   });
   if (!outcome.ok) {
     // The domain refused it: show its reason by the field it concerns.
-    const field: NewInvoiceField | "form" =
-      outcome.error.code === "invalid-amount"
-        ? "amount"
-        : outcome.error.code === "due-before-issue"
-          ? "due"
-          : "form";
-    return { errors: { [field]: outcome.error.message }, fields };
+    const field = FIELD_OF[outcome.error.code] ?? "form";
+    return { errors: { [field]: refusal(outcome.error) }, fields };
   }
   redirect(`/invoices/${outcome.value}?created=1`);
 }

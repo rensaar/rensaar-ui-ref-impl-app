@@ -30,12 +30,15 @@ import {
   createInvoice,
   type CreateInvoiceState,
 } from "@/app/(app)/invoices/actions";
+import { fill, messages, plural } from "@/lib/messages";
 import type { NewInvoiceField } from "@/lib/validation/invoice";
 
+const text = messages.newInvoice;
+
 const STEPS = [
-  { label: "Client", hint: "Who and what" },
-  { label: "Amount", hint: "How much, and tax" },
-  { label: "Delivery", hint: "When and to whom" },
+  { label: text.steps.client, hint: text.steps.clientHint },
+  { label: text.steps.amount, hint: text.steps.amountHint },
+  { label: text.steps.delivery, hint: text.steps.deliveryHint },
 ] as const;
 
 /** Which step holds each field, so a server error can open the right step. */
@@ -57,11 +60,13 @@ const STEP_OF: Record<NewInvoiceField | "form", number> = {
   form: 0,
 };
 
+const GST_RATES = ["0", "5", "12", "18"] as const;
+
 const NOTIFY = [
-  { value: "accounts", label: "Accounts team" },
-  { value: "pm", label: "Project manager" },
-  { value: "director", label: "Director" },
-  { value: "client-finance", label: "Client finance" },
+  { value: "accounts", label: text.notifyAccounts },
+  { value: "pm", label: text.notifyProjectManager },
+  { value: "director", label: text.notifyDirector },
+  { value: "client-finance", label: text.notifyClientFinance },
 ];
 
 const one = (v: string | string[] | undefined) =>
@@ -106,26 +111,25 @@ export function NewInvoiceForm({ clients }: { clients: string[] }) {
   return (
     <form action={formAction} noValidate className="grid max-w-tablet gap-6">
       <Stepper
-        aria-label="New invoice"
+        aria-label={messages.nav.newInvoice}
         steps={STEPS}
         current={step}
         onStepSelect={setStep}
       />
 
       {count > 0 ? (
-        <Alert tone="danger" title="Check the invoice" role="alert">
-          {e.form ??
-            `${String(count)} ${count === 1 ? "field needs" : "fields need"} a change.`}
+        <Alert tone="danger" title={text.check} role="alert">
+          {e.form ?? plural(text.fieldsToChange, count)}
         </Alert>
       ) : null}
 
       <fieldset hidden={step !== 0} className="m-0 grid gap-4 border-0 p-0">
         <legend className="sr-only">{STEPS[0].label}</legend>
         <Field
-          label="Client"
+          label={text.client}
           required
           error={e.client}
-          help="Start typing to find a client."
+          help={text.clientHelp}
         >
           <Combobox
             name="client"
@@ -134,7 +138,7 @@ export function NewInvoiceForm({ clients }: { clients: string[] }) {
             onValueChange={setClient}
           />
         </Field>
-        <Field label="Project" required error={e.project}>
+        <Field label={text.project} required error={e.project}>
           <Input
             name="project"
             defaultValue={one(f.project)}
@@ -142,9 +146,9 @@ export function NewInvoiceForm({ clients }: { clients: string[] }) {
           />
         </Field>
         <Field
-          label="Description"
+          label={text.description}
           error={e.description}
-          help="Shown on the invoice under the project."
+          help={text.descriptionHelp}
         >
           <Textarea
             name="description"
@@ -156,7 +160,7 @@ export function NewInvoiceForm({ clients }: { clients: string[] }) {
 
       <fieldset hidden={step !== 1} className="m-0 grid gap-4 border-0 p-0">
         <legend className="sr-only">{STEPS[1].label}</legend>
-        <Field label="Amount before tax" required error={e.amount}>
+        <Field label={text.amount} required error={e.amount}>
           <NumberInput
             name="amount"
             unit="₹"
@@ -170,49 +174,50 @@ export function NewInvoiceForm({ clients }: { clients: string[] }) {
             }
           />
         </Field>
-        <Field label="GST rate" required error={e.gstRate}>
+        <Field label={text.gstRate} required error={e.gstRate}>
           <Select name="gstRate" defaultValue={one(f.gstRate) ?? "18"}>
-            <option value="0">0%</option>
-            <option value="5">5%</option>
-            <option value="12">12%</option>
-            <option value="18">18%</option>
+            {GST_RATES.map((rate) => (
+              <option key={rate} value={rate}>
+                {fill(text.percent, { rate })}
+              </option>
+            ))}
           </Select>
         </Field>
         <RadioGroup
-          label="Type of supply"
+          label={text.supply}
           name="supply"
           defaultValue={one(f.supply) ?? "intra"}
           error={e.supply}
-          help="Within the state: CGST and SGST. Between states: IGST."
+          help={text.supplyHelp}
         >
-          <Radio value="intra">Within the state</Radio>
-          <Radio value="inter">Between states</Radio>
+          <Radio value="intra">{text.supplyIntra}</Radio>
+          <Radio value="inter">{text.supplyInter}</Radio>
         </RadioGroup>
         <Checkbox
           name="reverseCharge"
           defaultChecked={f.reverseCharge === "on"}
         >
-          Tax payable on reverse charge
+          {text.reverseCharge}
         </Checkbox>
       </fieldset>
 
       <fieldset hidden={step !== 2} className="m-0 grid gap-4 border-0 p-0">
         <legend className="sr-only">{STEPS[2].label}</legend>
         <SegmentedControl
-          label="Billing"
+          label={text.billing}
           name="billing"
           defaultValue={one(f.billing) ?? "milestone"}
           error={e.billing}
         >
-          <Segment value="milestone">Milestone</Segment>
-          <Segment value="monthly">Monthly</Segment>
-          <Segment value="one-off">One-off</Segment>
+          <Segment value="milestone">{text.billingMilestone}</Segment>
+          <Segment value="monthly">{text.billingMonthly}</Segment>
+          <Segment value="one-off">{text.billingOneOff}</Segment>
         </SegmentedControl>
-        <Field label="Due date" required error={e.due}>
+        <Field label={text.due} required error={e.due}>
           <DatePicker name="due" value={due} onValueChange={setDue} />
         </Field>
         <Field
-          label="Service period"
+          label={text.period}
           required
           error={e.periodStart ?? e.periodEnd}
         >
@@ -223,7 +228,7 @@ export function NewInvoiceForm({ clients }: { clients: string[] }) {
             onValueChange={(r) => setPeriod(r ?? null)}
           />
         </Field>
-        <Field label="Also notify" error={e.notify} help="Up to 4 people.">
+        <Field label={text.notify} error={e.notify} help={text.notifyHelp}>
           <MultiSelect
             name="notify"
             options={NOTIFY}
@@ -233,8 +238,8 @@ export function NewInvoiceForm({ clients }: { clients: string[] }) {
         </Field>
         <div className="grid gap-2">
           <DropZone
-            buttonLabel="Attach supporting files"
-            hint="PDF or images, up to 10 files. This demo keeps only the file names."
+            buttonLabel={text.attach}
+            hint={text.attachHint}
             accept="application/pdf,image/*"
             multiple
             onFiles={(added) =>
@@ -242,7 +247,7 @@ export function NewInvoiceForm({ clients }: { clients: string[] }) {
             }
           />
           {files.length ? (
-            <FileList aria-label="Attached files">
+            <FileList aria-label={text.attached}>
               {files.map((file, i) => (
                 <FileItem
                   key={`${file.name}-${String(i)}`}
@@ -255,7 +260,7 @@ export function NewInvoiceForm({ clients }: { clients: string[] }) {
                       variant="ghost"
                       size="sm"
                       iconOnly
-                      aria-label={`Remove ${file.name}`}
+                      aria-label={fill(text.removeFile, { file: file.name })}
                       onClick={() =>
                         setFiles((now) => now.filter((_, j) => j !== i))
                       }
@@ -277,7 +282,7 @@ export function NewInvoiceForm({ clients }: { clients: string[] }) {
           ))}
         </div>
         <Switch name="emailCopy" defaultChecked={f.emailCopy === "on"}>
-          Email yourself a copy
+          {text.emailCopy}
         </Switch>
       </fieldset>
 
@@ -285,7 +290,7 @@ export function NewInvoiceForm({ clients }: { clients: string[] }) {
       <div className="flex flex-col-reverse gap-2 tablet:flex-row *:w-full tablet:*:w-auto">
         {step > 0 ? (
           <Button type="button" onClick={() => setStep(step - 1)}>
-            Back
+            {text.back}
           </Button>
         ) : null}
         {step < STEPS.length - 1 ? (
@@ -298,7 +303,7 @@ export function NewInvoiceForm({ clients }: { clients: string[] }) {
             variant="primary"
             onClick={() => setStep(step + 1)}
           >
-            Next
+            {text.next}
           </Button>
         ) : (
           <Button
@@ -307,7 +312,7 @@ export function NewInvoiceForm({ clients }: { clients: string[] }) {
             variant="primary"
             loading={pending}
           >
-            Save draft
+            {text.save}
           </Button>
         )}
       </div>

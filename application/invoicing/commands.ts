@@ -11,6 +11,7 @@ import {
   type InvoiceId,
 } from "@/domain/invoicing";
 import type { InvoicingDeps } from "./ports";
+import type { BulkResult } from "./views";
 
 // Writes. Each takes already-shaped input (the interface layer validated its
 // form), applies the domain's rules, and saves through the repository.
@@ -57,12 +58,6 @@ export function createDraft(
   });
 }
 
-/** What a bulk command did: which ids changed, and why the others didn't. */
-export interface BulkResult {
-  done: InvoiceId[];
-  refused: { id: string; reason: string }[];
-}
-
 export async function markPaidMany(
   deps: InvoicingDeps,
   ids: readonly string[],
@@ -71,13 +66,12 @@ export async function markPaidMany(
   for (const raw of ids) {
     const outcome = await attempt(async () => {
       const found = await deps.invoices.get(invoiceId(raw));
-      if (!found)
-        throw new DomainError("not-found", `${raw} no longer exists.`);
+      if (!found) throw new DomainError("not-found", { id: raw });
       await deps.invoices.save(markPaid(found));
       return found.id;
     });
     if (outcome.ok) result.done.push(outcome.value);
-    else result.refused.push({ id: raw, reason: outcome.error.message });
+    else result.refused.push({ id: raw, reason: outcome.error });
   }
   return result;
 }
@@ -90,11 +84,14 @@ export async function deleteDrafts(
   for (const raw of ids) {
     const found = isInvoiceId(raw) ? await deps.invoices.get(raw) : null;
     if (!found) {
-      result.refused.push({ id: raw, reason: `${raw} no longer exists.` });
+      result.refused.push({
+        id: raw,
+        reason: { code: "not-found", values: { id: raw } },
+      });
     } else if (!canBeDeleted(found)) {
       result.refused.push({
         id: raw,
-        reason: `${raw} has been issued. Cancel it with a credit note instead.`,
+        reason: { code: "already-issued", values: { id: raw } },
       });
     } else {
       await deps.invoices.remove(found.id);
@@ -107,6 +104,7 @@ export async function deleteDrafts(
 export interface SendReminder {
   id: string;
   email: string;
+  subject: string;
   message: string;
 }
 
@@ -116,19 +114,11 @@ export function sendReminder(
 ): Promise<Outcome<string>> {
   return attempt(async () => {
     const found = await deps.invoices.get(invoiceId(cmd.id));
-    if (!found)
-      throw new DomainError("not-found", `${cmd.id} no longer exists.`);
+    if (!found) throw new DomainError("not-found", { id: cmd.id });
     if (!canBeReminded(found)) {
-      throw new DomainError(
-        "not-remindable",
-        `${found.id} isn't owed; there is nothing to remind about.`,
-      );
+      throw new DomainError("not-owed", { id: found.id });
     }
-    await deps.notifier.send(
-      cmd.email,
-      `Reminder: invoice ${found.id}`,
-      cmd.message,
-    );
+    await deps.notifier.send(cmd.email, cmd.subject, cmd.message);
     return cmd.email;
   });
 }

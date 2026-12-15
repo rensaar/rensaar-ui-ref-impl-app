@@ -44,10 +44,15 @@ import {
   markInvoicesPaid,
   type BulkActionResult,
 } from "@/app/(app)/invoices/actions";
-import { formatDate, statusLabel } from "@/lib/format";
+import { formatDate } from "@/lib/format";
+import { fill, messages, plural, type Plural } from "@/lib/messages";
 import { invoiceSearch } from "@/lib/search";
 import { StatusBadge } from "../status-badge";
+import { INVOICE_COLUMNS } from "./columns";
 import { InvoiceRecord } from "./invoice-rows";
+
+const text = messages.invoices;
+const nav = messages.nav;
 
 type Change = { kind: "paid" | "deleted"; ids: string[] };
 
@@ -68,30 +73,28 @@ interface Outcome {
   detail?: string;
 }
 
-function summarise(verb: string, result: BulkActionResult): Outcome {
-  const done = result.done.length;
+function summarise(message: Plural, result: BulkActionResult): Outcome {
   const refused = result.refused.filter((r) => r.id);
-  const text = `${String(done)} ${done === 1 ? "invoice" : "invoices"} ${verb}`;
-  if (!refused.length) return { tone: "success", text };
+  const summary = plural(message, result.done.length);
+  if (!refused.length) return { tone: "success", text: summary };
   return {
     tone: "warning",
-    text,
-    detail: `${String(refused.length)} not changed. ${refused[0]!.reason}`,
+    text: summary,
+    detail: fill(text.bulk.notChanged, {
+      count: refused.length,
+      reason: refused[0]!.reason,
+    }),
   };
 }
-
-const COLUMNS: { key: SortKey; label: string; numeric?: boolean }[] = [
-  { key: "id", label: "Invoice" },
-  { key: "client", label: "Client" },
-  { key: "status", label: "Status" },
-  { key: "due", label: "Due" },
-  { key: "amount", label: "Amount", numeric: true },
-];
 
 /** How many of the chosen invoices an action will change, if not all. */
 function Only({ count, of }: { count: number; of: number }) {
   if (count === 0 || count === of) return null;
-  return <span className="hidden tablet:inline">({count})</span>;
+  return (
+    <span className="hidden tablet:inline">
+      {fill(text.bulk.only, { count })}
+    </span>
+  );
 }
 
 /**
@@ -148,7 +151,10 @@ export function InvoiceTable({
       const result = await action(ids);
       setChosen([]);
       setToast({
-        ...summarise(kind === "paid" ? "marked paid" : "deleted", result),
+        ...summarise(
+          kind === "paid" ? text.bulk.markedPaid : text.bulk.deleted,
+          result,
+        ),
         key: Date.now(),
       });
     });
@@ -159,11 +165,11 @@ export function InvoiceTable({
       <EmptyState
         icon={FileText}
         titleLevel={2}
-        title="No invoices yet"
-        description="Create the first one. It is saved as a draft until you send it."
+        title={text.empty.title}
+        description={text.empty.detail}
         action={
           <Button asChild variant="primary">
-            <Link href="/invoices/new">New invoice</Link>
+            <Link href="/invoices/new">{nav.newInvoice}</Link>
           </Button>
         }
       />
@@ -171,8 +177,8 @@ export function InvoiceTable({
       <EmptyState
         icon={FileSearch}
         titleLevel={2}
-        title={`No ${statusLabel[query.status].toLowerCase()} invoices`}
-        description="No invoice has this status. Clear the filter to see the rest."
+        title={text.noneWithStatus[query.status]}
+        description={text.noneWithStatus.detail}
         action={
           <Button asChild>
             <Link
@@ -180,7 +186,7 @@ export function InvoiceTable({
                 `/invoices${invoiceSearch({ ...query, status: "all", page: 1 })}` as Route
               }
             >
-              Clear filter
+              {text.noneWithStatus.clear}
             </Link>
           </Button>
         }
@@ -199,9 +205,9 @@ export function InvoiceTable({
             setChosen(on ? optimistic.map((r) => r.id) : [])
           }
         >
-          Select all on this page
+          {text.selectAll}
         </Checkbox>
-        <RecordList aria-label="Invoices">
+        <RecordList aria-label={nav.invoices}>
           {optimistic.map((r) => (
             <InvoiceRecord
               key={r.id}
@@ -210,7 +216,7 @@ export function InvoiceTable({
               selected={chosen.includes(r.id)}
               select={
                 <RecordSelect
-                  label={`Select ${r.id}`}
+                  label={fill(text.select, { id: r.id })}
                   checked={chosen.includes(r.id)}
                   onCheckedChange={toggle(r.id)}
                 />
@@ -222,7 +228,7 @@ export function InvoiceTable({
       </div>
 
       <TableWrap
-        label="Invoices"
+        label={nav.invoices}
         footer={pagination}
         className="hidden tablet:flex"
       >
@@ -231,14 +237,14 @@ export function InvoiceTable({
             <TableRow>
               <TableSelectCell
                 header
-                label="Select all invoices on this page"
+                label={text.selectAllLabel}
                 checked={all}
                 indeterminate={chosen.length > 0 && !all}
                 onCheckedChange={(on) =>
                   setChosen(on ? optimistic.map((r) => r.id) : [])
                 }
               />
-              {COLUMNS.map((c) => (
+              {INVOICE_COLUMNS.map((c) => (
                 <TableSortHeader
                   key={c.key}
                   numeric={c.numeric}
@@ -254,7 +260,7 @@ export function InvoiceTable({
             {optimistic.map((r) => (
               <TableRow key={r.id} selected={chosen.includes(r.id)}>
                 <TableSelectCell
-                  label={`Select ${r.id}`}
+                  label={fill(text.select, { id: r.id })}
                   checked={chosen.includes(r.id)}
                   onCheckedChange={toggle(r.id)}
                 />
@@ -285,7 +291,7 @@ export function InvoiceTable({
             onClick={() => run("paid", markInvoicesPaid)}
           >
             <Icon icon={CircleCheck} className="hidden tablet:block" />
-            Mark paid
+            {text.bulk.markPaid}
             <Only count={payable} of={chosen.length} />
           </BulkBarAction>
           <BulkBarAction
@@ -293,7 +299,7 @@ export function InvoiceTable({
             onClick={() => setConfirming(true)}
           >
             <Icon icon={Trash2} className="hidden tablet:block" />
-            Delete drafts
+            {text.bulk.deleteDrafts}
             <Only count={deletable} of={chosen.length} />
           </BulkBarAction>
         </BulkBar>
@@ -303,19 +309,15 @@ export function InvoiceTable({
         <DialogContent size="sm">
           <DialogHeader dangerIcon={Trash2}>
             <DialogTitle>
-              Delete {deletable} draft{" "}
-              {deletable === 1 ? "invoice" : "invoices"}?
+              {plural(text.confirmDelete.title, deletable)}
             </DialogTitle>
           </DialogHeader>
           <DialogBody>
-            <DialogDescription>
-              Only drafts are deleted. Issued invoices are tax documents and
-              stay. This cannot be undone.
-            </DialogDescription>
+            <DialogDescription>{text.confirmDelete.detail}</DialogDescription>
           </DialogBody>
           <DialogActions>
             <DialogClose asChild>
-              <Button>Cancel</Button>
+              <Button>{text.confirmDelete.cancel}</Button>
             </DialogClose>
             <Button
               variant="danger"
@@ -324,7 +326,7 @@ export function InvoiceTable({
                 run("deleted", deleteInvoiceDrafts);
               }}
             >
-              Delete drafts
+              {text.confirmDelete.confirm}
             </Button>
           </DialogActions>
         </DialogContent>

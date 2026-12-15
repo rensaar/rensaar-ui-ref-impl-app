@@ -18,6 +18,9 @@ import {
   Settings,
   type LucideIcon,
 } from "lucide-react";
+import { messages } from "@/lib/messages";
+
+const text = messages.nav;
 
 interface Section {
   href: Route;
@@ -30,19 +33,19 @@ interface Section {
 const main: Section[] = [
   {
     href: "/dashboard",
-    label: "Dashboard",
+    label: text.dashboard,
     icon: LayoutDashboard,
     match: (p) => p === "/dashboard",
   },
   {
     href: "/invoices",
-    label: "Invoices",
+    label: text.invoices,
     icon: FileText,
     match: (p) => p === "/invoices" || /^\/invoices\/INV-/.test(p),
   },
   {
     href: "/invoices/new",
-    label: "New invoice",
+    label: text.newInvoice,
     icon: FilePlus,
     match: (p) => p === "/invoices/new",
   },
@@ -50,7 +53,7 @@ const main: Section[] = [
 
 const settings: Section = {
   href: "/settings",
-  label: "Settings",
+  label: text.settings,
   icon: Settings,
   match: (p) => p.startsWith("/settings"),
 };
@@ -97,7 +100,7 @@ export function AppSidebar() {
   return (
     <Sidebar>
       {/* The app's home is the dashboard; the landing page is outside the app. */}
-      <SidebarBrand name="Rensaar" asChild>
+      <SidebarBrand name={messages.app.brand} asChild>
         <Link href="/dashboard" />
       </SidebarBrand>
       <SidebarGroup>
