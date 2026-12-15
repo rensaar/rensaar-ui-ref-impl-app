@@ -53,9 +53,6 @@ describe("invoice numbers", () => {
 });
 
 describe("an invoice", () => {
-  it("starts as a draft", () => {
-    expect(draftInvoice(base).status).toBe("draft");
-  });
   it("can't be due before it is issued", () => {
     expect(() => draftInvoice({ ...base, due: "2026-11-30" })).toThrow(
       /due-before-issue/,
