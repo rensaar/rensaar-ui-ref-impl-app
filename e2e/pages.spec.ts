@@ -150,6 +150,20 @@ test("the skip link passes the sidebar to the page", async ({ page }) => {
   expect(inMain).toBe(true);
 });
 
+test("the landing page arrives whole, not behind a skeleton", async ({
+  browser,
+}) => {
+  // Without JavaScript the page stays as the server sent it. A skeleton here
+  // means everyone sees one first, and a keyboard finds nothing in <main>.
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/");
+  await expect(
+    page.getByRole("main").getByRole("heading", { level: 1 }),
+  ).toBeVisible();
+  await context.close();
+});
+
 test("the skip link passes the landing page's bar to the page", async ({
   page,
 }) => {

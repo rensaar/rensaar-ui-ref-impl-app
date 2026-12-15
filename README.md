@@ -111,7 +111,8 @@ under `SiteNav`; `app/(app)` holds every App shell screen, and is where a
 sign-in check would go. Route groups don't change URLs. No screen shows both
 `SiteNav` and the App shell, as the design system requires.
 
-Every route has `loading.tsx` and `error.tsx`. The app also has
+Every route has `error.tsx`, and every route that reads data has
+`loading.tsx`. The app also has
 `global-error.tsx` and a root `not-found.tsx`. The App shell gives a sidebar
 on desktop and a sheet behind a menu button below that. On phones, invoice
 tables become lists and the figures stack.

@@ -61,6 +61,8 @@ Work from the inside out. Each step has its own check.
    an element inside a sentence `<Sentence>` (`components/sentence.tsx`).
 7. **States.**
    - Add `loading.tsx`, `error.tsx` and `not-found.tsx` if it is a new route.
+   - Leave out `loading.tsx` if the page reads no data: a long prerendered page
+     would show its skeleton first, and a keyboard would find nothing in it.
    - Put request-time reads inside `<Suspense>`.
    - Give skeletons the frame of what they stand in for.
 8. **Every width.** Check 360, 768 and 1280 px in both themes. A phone layout

@@ -88,7 +88,7 @@ streaming, forms, preventing flash before hydration).
 
 **Loading, errors, not found**
 
-- `loading.tsx` per section, built from `Skeleton`s matching the page, plus
+- `loading.tsx` per section that reads data, built from `Skeleton`s matching the page, plus
   finer `<Suspense>` boundaries inside pages.
 - `error.tsx` per section (a Client Component with `Alert` and a **Try again**
   button calling `retry()`), so an error in one section keeps the shell and
@@ -176,7 +176,7 @@ app/
   global-error.tsx  not-found.tsx  icon.svg  globals.css
   (marketing)/
     layout.tsx             SiteNav + footer
-    page.tsx  loading.tsx  error.tsx            landing page at /
+    page.tsx  error.tsx                         landing page at /
   (app)/
     layout.tsx             AppShell + sidebar, ToastProvider (a sign-in check goes here)
     dashboard/page.tsx  loading.tsx  error.tsx  /dashboard
