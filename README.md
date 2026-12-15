@@ -84,37 +84,37 @@ with `pnpm exec playwright install chromium`.
 
 ## Scripts
 
-| Script           | What it does                                                                      |
-| ---------------- | --------------------------------------------------------------------------------- |
-| `pnpm dev`       | Dev server with Turbopack                                                         |
-| `pnpm build`     | Production build                                                                  |
-| `pnpm start`     | Serve the production build                                                        |
-| `pnpm lint`      | ESLint: Next.js rules, React Compiler rules and the layer boundaries; no warnings |
-| `pnpm typecheck` | Generate route types (`next typegen`), then `tsc --noEmit`                        |
-| `pnpm test`      | Vitest: domain rules and use cases, no browser                                    |
-| `pnpm test:e2e`  | Playwright and axe against a production build, three widths, two themes           |
-| `pnpm format`    | Prettier, write (`format:check` only checks)                                      |
+| Script           | What it does                                                                                               |
+| ---------------- | ---------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`       | Dev server with Turbopack                                                                                  |
+| `pnpm build`     | Production build                                                                                           |
+| `pnpm start`     | Serve the production build                                                                                 |
+| `pnpm lint`      | ESLint: Next.js and React Compiler rules, the layer boundaries, and design-system values only; no warnings |
+| `pnpm typecheck` | Generate route types (`next typegen`), then `tsc --noEmit`                                                 |
+| `pnpm test`      | Vitest: domain rules and use cases, no browser                                                             |
+| `pnpm test:e2e`  | Playwright and axe against a production build, three widths, two themes                                    |
+| `pnpm format`    | Prettier, write (`format:check` only checks)                                                               |
 
 ## What's in it
 
-| Route            | Shows                                                                                                                                                                        |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`              | The landing page, a marketing page for the invoicing product: the top `Nav`, a framed figures table, features, steps, questions and a footer. Static, prerendered            |
-| `/dashboard`     | Dashboard: headline figures (`Card`, `Amount`) and recent invoices; each part streams behind its own skeleton                                                                |
-| `/invoices`      | Filter, sort and page through invoices, all held in the URL. Choose rows, then mark them paid or delete drafts from the bulk bar; the change shows at once (`useOptimistic`) |
-| `/invoices/[id]` | One invoice, with the dialog flow: send a reminder, validated on the server. A 404 inside the shell for an unknown number                                                    |
-| `/invoices/new`  | A form in three steps with every field type the library has, posted to a Server Action; errors come back by field                                                            |
-| `/settings`      | The theme switch (system, light, dark), with no flash on reload                                                                                                              |
+| Route            | Shows                                                                                                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`              | The landing page, a marketing page for the invoicing product, built from `@rensaar/ui/marketing`: `SiteNav`, hero, features, steps, questions and a footer. Static, prerendered |
+| `/dashboard`     | Dashboard: headline figures (`StatGrid`, `StatCard`) and recent invoices; each part streams behind its own skeleton                                                             |
+| `/invoices`      | Filter, sort and page through invoices, all held in the URL. Choose rows, then mark them paid or delete drafts from the bulk bar; the change shows at once (`useOptimistic`)    |
+| `/invoices/[id]` | One invoice, with the dialog flow: send a reminder, validated on the server. A 404 inside the shell for an unknown number                                                       |
+| `/invoices/new`  | A form in three steps with every field type the library has, posted to a Server Action; errors come back by field                                                               |
+| `/settings`      | The theme switch (system, light, dark), with no flash on reload                                                                                                                 |
 
 Two route groups split the app. `app/(marketing)` holds the public pages
-under the top `Nav`; `app/(app)` holds every App shell screen, and is where a
+under `SiteNav`; `app/(app)` holds every App shell screen, and is where a
 sign-in check would go. Route groups don't change URLs. No screen shows both
-the `Nav` and the App shell, as the design system requires.
+`SiteNav` and the App shell, as the design system requires.
 
 Every route has `loading.tsx` and `error.tsx`. The app also has
 `global-error.tsx` and a root `not-found.tsx`. The App shell gives a sidebar
-on desktop, a rail on tablet and a sheet on phones. On phones, invoice tables
-become lists and figures sit two up.
+on desktop and a sheet behind a menu button below that. On phones, invoice
+tables become lists and the figures stack.
 
 ## Project layout
 
@@ -140,13 +140,13 @@ explains each layer and each Next.js pattern, with the file to look at.
 1. Copy the repo. Keep `.npmrc`, `.nvmrc`, `pnpm-workspace.yaml`,
    `eslint.config.mjs`, `next.config.ts`, `app/layout.tsx`,
    `app/global-error.tsx`, `app/(app)/layout.tsx`, `app/(marketing)/layout.tsx`,
-   `components/page-header.tsx` and `components/app-sidebar.tsx`.
+   `components/page.tsx` and `components/app-sidebar.tsx`.
 2. Replace `domain/invoicing` with your own bounded context. Start with the
    rules and their unit tests, then the use cases, then the adapters, then
    `server/<context>.ts`, and the pages last.
 3. Swap `InMemoryInvoiceRepository` for a real adapter (a database) behind the
    same interface. Nothing above `infrastructure/` changes.
-4. Delete the sample-data tag in `PageHeader`, the fault injection
+4. Delete the "Sample data" badge in `components/page.tsx`, the fault injection
    (`server/faults.ts`) if you don't want it, and the `robots: noindex` in
    `app/layout.tsx` once the app is public.
 5. Read [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) → "Adding a feature".

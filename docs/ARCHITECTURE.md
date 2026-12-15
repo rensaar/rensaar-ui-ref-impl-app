@@ -132,17 +132,17 @@ The design system has three viewports: mobile below 600px, tablet from 600px
 (`tablet:`) and desktop from 1024px (`desktop:`). Each one gets a layout
 designed for it:
 
-- **App shell:** a sheet behind the menu button on mobile, a rail of icons on
-  tablet, the full sidebar on desktop.
-- **Invoices:** a Record list on phones (the design system's pattern since 1.10; `components/invoices/invoice-rows.tsx` maps an invoice to a record).
-  The design system keeps a table at least `table-min-width` (480px) wide and
-  scrolls it sideways below that. From tablet up, the full table with sort
+- **App shell:** the full sidebar on desktop; below that, a sheet behind the
+  menu button. The bar holds the breadcrumb; the page's `h1` and its one
+  action sit in the page itself (`components/page.tsx`).
+- **Invoices:** a Record list on phones, the design system's pattern
+  (`components/invoices/invoice-rows.tsx` maps an invoice to a record). From tablet up, the full table with sort
   headers. On phones, a "Sort by" select stands in for the headers.
-- **Figures:** two up on phones, four up from tablet.
+- **Figures:** one to a row on phones, two on tablet, four on a wide screen.
 - **Forms:** one column. On phones the buttons are full width with the
   primary on top, as in the design system's dialogs.
-- **Header:** the "Sample data" tag hides on phones, so the title and the one
-  action fit.
+- **Bulk actions:** the bar floats at the foot of the screen at every width,
+  on one row.
 
 The e2e suite checks that no page scrolls sideways at any width.
 

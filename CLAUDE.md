@@ -10,11 +10,15 @@ you use a Next.js API.
 
 ## The design system is the authority
 
-- The Rensaar Design System is the brand. Before building or restyling a
-  screen, invoke `/rensaar-design-system:rensaar-design-system` and say which
-  source it used (the live artifact or the bundled copy) and its version.
-- **Precedence:** brand book > design system tokens > `@rensaar/ui` > this
-  repo's docs > your own judgement.
+- This app follows the **Rensaar Web Design System**. Its authority is the
+  copy pinned in `rensaar-ui`,
+  [design/web-ds](https://github.com/rensaar/rensaar-ui/tree/main/design/web-ds):
+  start with its `README.md`. Before building or restyling a screen, read the
+  part that covers it and say which version you used.
+- The separate Rensaar Design System (the `rensaar-design-system` plugin) is
+  for print, decks and documents. Never use it for this app.
+- **Precedence:** Rensaar Web Design System > `@rensaar/tokens` >
+  `@rensaar/ui` > this repo's docs > your own judgement.
 - Build from `@rensaar/ui` components. If one is missing or doesn't fit,
   don't build a lookalike here. Record a finding (below) and fix it in
   `rensaar-ui`.
@@ -22,8 +26,9 @@ you use a Next.js API.
 ## Rules
 
 - **Nothing invented.** No hex, rgb, px or arbitrary Tailwind values
-  (`-[...]`). Use only the theme utilities `@rensaar/ui/theme.css` defines.
-  No new colours, no rounded corners, no emoji.
+  (`-[...]`), and no spacing off the design system's steps. Use only the
+  theme utilities `@rensaar/ui/theme.css` defines. No new colours, radii or
+  shadows, no emoji. The `@rensaar/eslint-config` preset enforces this.
 - **Layers.** Dependencies point inward:
   - `app` and `components` → `server` → `application` → `domain`;
   - `infrastructure` implements ports;

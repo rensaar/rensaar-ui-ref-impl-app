@@ -1,6 +1,8 @@
 # Phase 6 plan: the Rensaar UI reference app
 
 Status: **agreed 13 Dec 2026**, with the recommended choices in §9 (1–3).
+**Moved to the 2.0.0 packages and the Rensaar Web Design System on 15 Dec
+2026** (issue #11); §1 to §5 describe the app as it is now.
 
 ## 1. What this app is for
 
@@ -13,27 +15,28 @@ Status: **agreed 13 Dec 2026**, with the recommended choices in §9 (1–3).
   word. Where the README is wrong or out of date, fix the README (in
   `rensaar-ui`) and record it here.
 
-Sources, in order of precedence: the Rensaar design system (live artifact,
-version `1797119445-ea74`, DS 1.9, which the plugin copy matches), ARCHITECTURE
+Sources, in order of precedence: the Rensaar Web Design System (version 3.14,
+the copy pinned in `rensaar-ui` at `design/web-ds`), ARCHITECTURE
 §13 and §11.2, the build prompt's Phase 6, and the Next.js 16.5 docs shipped
 in `node_modules/next/dist/docs`.
 
 ## 2. Stack (versions checked on 13 Dec 2026)
 
-| Piece             | Version                                                            | Note                                                                                          |
-| ----------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| Next.js           | 16.5.1                                                             | App Router, Turbopack, `cacheComponents`, `partialPrefetching`, `typedRoutes`, React Compiler |
-| React             | 19.3.1                                                             |                                                                                               |
-| `@rensaar/ui`     | `^1.2.0`                                                           | from GitHub Packages, never a workspace link or `file:` path                                  |
-| `@rensaar/tokens` | `^1.0.1`                                                           | same                                                                                          |
-| Tailwind CSS      | 4.3.5 + `@tailwindcss/turbopack`                                   | Next 16.5's default (see §8, a README fix)                                                    |
-| `lucide-react`    | the library's version                                              | the icons `SidebarLink` and `EmptyState` take (see §8)                                        |
-| TypeScript        | 6.0.3                                                              | TS 7 is out, but Next.js still needs TypeScript's JS API; same as the library                 |
-| Zod               | 4.6.7                                                              | Server Action validation                                                                      |
-| ESLint            | 10 + `eslint-config-next` 16.5.1                                   | core-web-vitals and TypeScript configs (includes `jsx-a11y`)                                  |
-| Prettier          | 3.10.2                                                             |                                                                                               |
-| Playwright        | 1.66.0 + `@axe-core/playwright` 4.14.1 + `@next/playwright` 16.5.1 | e2e, axe, instant-navigation checks                                                           |
-| Node / pnpm       | 26 / 12.5.1                                                        | same as the library                                                                           |
+| Piece                    | Version                                                            | Note                                                                                          |
+| ------------------------ | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| Next.js                  | 16.5.1                                                             | App Router, Turbopack, `cacheComponents`, `partialPrefetching`, `typedRoutes`, React Compiler |
+| React                    | 19.3.1                                                             |                                                                                               |
+| `@rensaar/ui`            | `^2.0.0`                                                           | from GitHub Packages, never a workspace link or `file:` path                                  |
+| `@rensaar/tokens`        | `^2.0.0`                                                           | same                                                                                          |
+| Tailwind CSS             | 4.3.5 + `@tailwindcss/turbopack`                                   | Next 16.5's default (see §8, a README fix)                                                    |
+| `lucide-react`           | the library's version                                              | the icons `SidebarLink` and `EmptyState` take (see §8)                                        |
+| TypeScript               | 6.0.3                                                              | TS 7 is out, but Next.js still needs TypeScript's JS API; same as the library                 |
+| Zod                      | 4.6.7                                                              | Server Action validation                                                                      |
+| `@rensaar/eslint-config` | `^2.0.0`                                                           | dev only: design-system values, no literals                                                   |
+| ESLint                   | 10 + `eslint-config-next` 16.5.1                                   | core-web-vitals and TypeScript configs (includes `jsx-a11y`)                                  |
+| Prettier                 | 3.10.2                                                             |                                                                                               |
+| Playwright               | 1.66.0 + `@axe-core/playwright` 4.14.1 + `@next/playwright` 16.5.1 | e2e, axe, instant-navigation checks                                                           |
+| Node / pnpm              | 26 / 12.5.1                                                        | same as the library                                                                           |
 
 No other runtime dependencies: no state library, no form library, no data
 fetching library. The point is to show what the platform and `@rensaar/ui`
@@ -42,27 +45,23 @@ give you.
 ## 3. The app
 
 A small invoicing app for a solar EPC company. Every client name is a
-`[CLIENT …]` placeholder and the whole app carries a "Sample data" tag, so no
+`[CLIENT …]` placeholder and the whole app carries a "Sample data" badge, so no
 figure reads as a real claim (brand rule: nothing invented).
 
-Layout: the **App shell** (sidebar with the sun mark and the app's sections;
-rail at 600–1023px; sheet behind a menu button below 600px). The design system
-says an app with several sections uses the App shell and **never** also the top
-`Nav` bar. The build prompt asks for "app shell with `Nav`"; it predates the
-App shell (DS 1.8), and the design system wins: the app's screens use the App
-shell only. The public landing page at `/` uses the top `Nav` instead, in its
-own route group, `(marketing)` (§9, question 1; issue #3). No screen shows
-both.
+Layout: the app's screens use the **App shell**: a sidebar with the sun mark
+and the app's sections from 1024px, and a sheet behind a menu button below
+that. The public landing page at `/` uses `SiteNav` instead, in its own route
+group, `(marketing)` (§9, question 1; issue #3). No screen shows both.
 
-| Route            | Shows                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`              | **Landing page.** A marketing page for the invoicing product under the top `Nav`: headline, a framed figures table, feature cards, three steps, a quote, questions and a footer. Unknown facts stay as `[PLACEHOLDERS]`. Static.                                                                                                                                                                                                                                           |
-| `/dashboard`     | **Dashboard.** Figure cards (`Card` + `Amount`, Indian grouping): billed, received, outstanding, overdue. A recent-invoices table. Each card group streams in its own `<Suspense>` with a `Skeleton` that has the same shape.                                                                                                                                                                                                                                              |
-| `/invoices`      | **Data table.** Sortable columns (`TableSortHeader`), row selection (`TableSelectCell`), `BulkBar` (mark as paid, delete), status `Tag`s, `NumCell`, `Pagination`, a `Menu` (export), `EmptyState` when a filter matches nothing. Sort, page and filter live in the URL (`searchParams`), so they survive reload and share.                                                                                                                                                |
-| `/invoices/[id]` | **Detail.** Breadcrumb, tabs (Details / Line items / History), actions. Unknown id → `notFound()` → the segment's `not-found.tsx`.                                                                                                                                                                                                                                                                                                                                         |
-| `/invoices/new`  | **Form with every field.** `Input`, `Textarea`, `Select`, `Combobox`, `MultiCombobox`, `NumberInput` (₹ unit), `DatePicker`, `DateRangePicker`, `RadioGroup`, `SegmentedControl`, `Checkbox`, `Switch`, `DropZone` + `FileList`, a `Stepper` over three steps. Server Action + Zod; errors per field (`aria-invalid`, `FieldError`) and an `Alert` summary that takes focus; pending state on submit; a success `Toast`. Works before hydration (progressive enhancement). |
-| dialog flow      | From `/invoices`: select rows → **Delete** → `Dialog` confirming with a `danger` button (the only place it is allowed) → Server Action → rows go (optimistic) → `Toast` with the count. Also "Send reminder": a `Dialog` holding a short form (recipient, message), with validation errors inside the dialog.                                                                                                                                                              |
-| `/settings`      | **Settings.** Theme as a `SegmentedControl` (Light / Dark / System) through `useTheme()`; notification `Switch`es; `Tabs`; a `Drawer` for an "advanced" panel.                                                                                                                                                                                                                                                                                                             |
+| Route            | Shows                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/`              | **Landing page.** A marketing page for the invoicing product built from `@rensaar/ui/marketing` under `SiteNav`: hero with framed figures, feature cards, three steps, a quote, questions and a footer. Unknown facts stay as `[PLACEHOLDERS]`. Static.                                                                                                                                                                                                                  |
+| `/dashboard`     | **Dashboard.** Figure cards (`StatGrid` + `StatCard`, Indian grouping): billed, received, outstanding, overdue. A recent-invoices table. Each card group streams in its own `<Suspense>` with a `Skeleton` that has the same shape.                                                                                                                                                                                                                                      |
+| `/invoices`      | **Data table.** Sortable columns (`TableSortHeader`), row selection (`TableSelectCell`), a floating `BulkBar` (mark as paid, delete), status `Badge`s, `NumCell`, `Pagination` in the table's footer, `PillGroup` filters, a Record list on phones, `EmptyState` when a filter matches nothing. Sort, page and filter live in the URL (`searchParams`), so they survive reload and share.                                                                                |
+| `/invoices/[id]` | **Detail.** Breadcrumb in the bar, a `DescriptionList` in a `Card`, the reminder action. Unknown id → `notFound()` → the segment's `not-found.tsx`.                                                                                                                                                                                                                                                                                                                      |
+| `/invoices/new`  | **Form with every field.** `Input`, `Textarea`, `Select`, `Combobox`, `MultiSelect`, `NumberInput` (₹ unit), `DatePicker`, `DateRangePicker`, `RadioGroup`, `SegmentedControl`, `Checkbox`, `Switch`, `DropZone` + `FileList`, a `Stepper` over three steps. Server Action + Zod; errors per field (`aria-invalid`, `FieldError`) and an `Alert` summary that takes focus; pending state on submit; a success `Toast`. Works before hydration (progressive enhancement). |
+| dialog flow      | From `/invoices`: select rows → **Delete** → `Dialog` confirming with a `danger` button (the only place it is allowed) → Server Action → rows go (optimistic) → `Toast` with the count. Also "Send reminder": a `Dialog` holding a short form (recipient, message), with validation errors inside the dialog.                                                                                                                                                            |
+| `/settings`      | **Settings.** `Tabs` (Appearance, About); the library's `ThemeSwitch` (System / Light / Dark).                                                                                                                                                                                                                                                                                                                                                                           |
 
 ## 4. Next.js practices it demonstrates
 
@@ -122,10 +121,10 @@ streaming, forms, preventing flash before hydration).
   demo).
 - The sun mark favicon from the design system's brand-mark files, not the
   Next.js default.
-- Fonts come from `@rensaar/ui/theme.css` (self-hosted Barlow, Hind, JetBrains
-  Mono). No `next/font/google`: the Geist fonts in the scaffold are removed.
+- Fonts come from `@rensaar/ui/theme.css` (self-hosted Inter and JetBrains
+  Mono, with Hind for Devanagari). No `next/font/google`: the Geist fonts in the scaffold are removed.
 - `typedRoutes` on, strict TypeScript, React Compiler on.
-- Skip link to the main content; one `h1` per page (the shell title);
+- Skip link to the main content; one `h1` per page (in `PageHeader`);
   landmarks from the App shell; focus moves to the error summary on a failed
   submit and back to the trigger when a dialog closes.
 - A strict Content Security Policy is **not** in scope: it needs nonces, which
@@ -137,7 +136,7 @@ streaming, forms, preventing flash before hydration).
   Chromium, at 360 / 768 / 1280.
   - Every page: loads, has one `h1`, no console errors, **axe passes in light
     and dark**.
-  - Shell: rail at 768, sheet with focus handling at 360, current link.
+  - Shell: sheet with focus handling at 360 and 768, current link.
   - Table: sort, select, bulk delete through the dialog, toast, URL state.
   - Form: submit empty → errors and focus on the summary; fill → success.
     Also with JavaScript disabled.
@@ -176,7 +175,7 @@ app/
   layout.tsx               html, ThemeScript, ThemeProvider, metadata
   global-error.tsx  not-found.tsx  icon.svg  globals.css
   (marketing)/
-    layout.tsx             Nav + footer
+    layout.tsx             SiteNav + footer
     page.tsx  loading.tsx  error.tsx            landing page at /
   (app)/
     layout.tsx             AppShell + sidebar, ToastProvider (a sign-in check goes here)
@@ -216,6 +215,10 @@ grouped issues on `rensaar/rensaar-ui` (not one per finding: A is
 branch there and shipped in one release; then the app moves to it and drops
 the workarounds.
 
+Findings 1 to 12 are from version 1 and keep its names (`Nav`,
+`MultiCombobox`, `EmptyState` for a 404); none is open. 13 to 15 are from the
+move to 2.0.0 (15 Dec 2026) and are not yet reported on `rensaar-ui`.
+
 **Status (13 Dec 2026):** `@rensaar/ui` 1.1.0 fixed 1, 2, 3, 5 and 6; 1.1.1
 finished 9 (1.1.0 only stopped the drawn box taking the click: the input was
 still clipped to 1px, so the label took it). 10 (the token line in the app's
@@ -241,6 +244,9 @@ shipped in 1.5.0 as `SkipLink`, which the marketing layout now starts with.
 | 10  | README and ARCHITECTURE §11 put `//npm.pkg.github.com/:_authToken=${NPM_TOKEN}` in the app's `.npmrc`. pnpm ignores `${…}` there (a cloned repo could send the token elsewhere), so installs and CI get 401. It belongs in `~/.npmrc` (or CI's), as PACKAGE-ACCESS already does.                                         | docs      | fixed (ADR 0008) |
 | 11  | The top `Nav` had no skip link: design system 1.10 added one to the App shell only. Design system 1.13 puts the `.skip-link` on Nav pages too; `@rensaar/ui` 1.5.0 ships `SkipLink`, first in the marketing layout.                                                                                                      | DS call   | fixed (1.5.0)    |
 | 12  | No theme switch in the design system or library, so the landing footer had its own `ThemeSwitch` built from `SegmentedControl`, with a "System until loaded" hook. Design system 1.12 added the Theme switch, and `@rensaar/ui` 1.4.0 ships `ThemeSwitch` and `SegmentedControl` `hideLabel`. The app's copies are gone. | DS call   | fixed (1.4.0)    |
+| 13  | `SiteNav` sits 32px further in than the page from 1280px up (brand at 72px, sections at 40px): its `max-w-marketing` box includes its own padding; `Section`, `Hero` and `SiteFooter` pad outside it. No workaround.                                                                                                     | bug       | open             |
+| 14  | `Combobox`: typing until one option is left and pressing Enter closes the list and chooses nothing; the text stays until the field loses focus, then clears. Arrow then Enter works, as documented. Should a single match, or the first, be highlighted? Same in version 1.                                              | DS call   | open             |
+| 15  | `BulkBar` with two actions doesn't fit 360px: the close button wraps to a second row of its own. The app hides the actions' icons and counts on phones.                                                                                                                                                                  | bug       | open             |
 
 Also for the library, not app-facing: `ci.yml` uses action tags while
 `release.yml` pins SHAs (added to issue #2).
