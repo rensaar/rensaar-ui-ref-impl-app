@@ -3,19 +3,20 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Route } from "next";
-import { useOptimistic, useState, useTransition } from "react";
+import { type ReactNode, useOptimistic, useState, useTransition } from "react";
 import {
   Amount,
   BulkBar,
   BulkBarAction,
   Button,
   Checkbox,
-  cn,
   Dialog,
   DialogActions,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
+  DialogHeader,
   DialogTitle,
   EmptyState,
   Icon,
@@ -30,10 +31,9 @@ import {
   TableSelectCell,
   TableSortHeader,
   TableWrap,
-  Text,
   Toast,
 } from "@rensaar/ui";
-import { CircleCheck, FileSearch, Trash2 } from "lucide-react";
+import { CircleCheck, FileSearch, FileText, Trash2 } from "lucide-react";
 import type {
   InvoiceQuery,
   InvoiceView,
@@ -44,9 +44,9 @@ import {
   markInvoicesPaid,
   type BulkActionResult,
 } from "@/app/(app)/invoices/actions";
-import { formatDate } from "@/lib/format";
+import { formatDate, statusLabel } from "@/lib/format";
 import { invoiceSearch } from "@/lib/search";
-import { StatusTag } from "../status-tag";
+import { StatusBadge } from "../status-badge";
 import { InvoiceRecord } from "./invoice-rows";
 
 type Change = { kind: "paid" | "deleted"; ids: string[] };
@@ -61,17 +61,22 @@ function applyChange(rows: InvoiceView[], change: Change): InvoiceView[] {
   );
 }
 
-function summarise(
-  verb: string,
-  result: BulkActionResult,
-): { tone: "success" | "warning"; text: string } {
+interface Outcome {
+  tone: "success" | "warning";
+  text: string;
+  /** What was not changed, and why. */
+  detail?: string;
+}
+
+function summarise(verb: string, result: BulkActionResult): Outcome {
   const done = result.done.length;
   const refused = result.refused.filter((r) => r.id);
-  const head = `${String(done)} ${done === 1 ? "invoice" : "invoices"} ${verb}.`;
-  if (!refused.length) return { tone: "success", text: head };
+  const text = `${String(done)} ${done === 1 ? "invoice" : "invoices"} ${verb}`;
+  if (!refused.length) return { tone: "success", text };
   return {
     tone: "warning",
-    text: `${head} ${String(refused.length)} not changed. ${refused[0]!.reason}`,
+    text,
+    detail: `${String(refused.length)} not changed. ${refused[0]!.reason}`,
   };
 }
 
@@ -83,6 +88,12 @@ const COLUMNS: { key: SortKey; label: string; numeric?: boolean }[] = [
   { key: "amount", label: "Amount", numeric: true },
 ];
 
+/** How many of the chosen invoices an action will change, if not all. */
+function Only({ count, of }: { count: number; of: number }) {
+  if (count === 0 || count === of) return null;
+  return <span className="hidden tablet:inline">({count})</span>;
+}
+
 /**
  * The invoices table: sorting (in the URL), selection, and bulk actions that
  * show at once (useOptimistic) while the Server Action runs. Which rows an
@@ -92,19 +103,18 @@ const COLUMNS: { key: SortKey; label: string; numeric?: boolean }[] = [
 export function InvoiceTable({
   rows,
   query,
+  pagination,
 }: {
   rows: InvoiceView[];
   query: InvoiceQuery;
+  /** The page links: in the table's footer, or under the list on a phone. */
+  pagination: ReactNode;
 }) {
   const router = useRouter();
   const [chosen, setChosen] = useState<string[]>([]);
   const [optimistic, change] = useOptimistic(rows, applyChange);
   const [pending, startTransition] = useTransition();
-  const [toast, setToast] = useState<{
-    tone: "success" | "warning";
-    text: string;
-    key: number;
-  } | null>(null);
+  const [toast, setToast] = useState<(Outcome & { key: number }) | null>(null);
   const [confirming, setConfirming] = useState(false);
 
   const all = optimistic.length > 0 && chosen.length === optimistic.length;
@@ -145,15 +155,33 @@ export function InvoiceTable({
   }
 
   if (optimistic.length === 0) {
-    return (
+    return query.status === "all" ? (
+      <EmptyState
+        icon={FileText}
+        titleLevel={2}
+        title="No invoices yet"
+        description="Create the first one. It is saved as a draft until you send it."
+        action={
+          <Button asChild variant="primary">
+            <Link href="/invoices/new">New invoice</Link>
+          </Button>
+        }
+      />
+    ) : (
       <EmptyState
         icon={FileSearch}
         titleLevel={2}
-        title="No invoices here"
-        description="No invoice has this status. Choose another status, or create a new invoice."
+        title={`No ${statusLabel[query.status].toLowerCase()} invoices`}
+        description="No invoice has this status. Clear the filter to see the rest."
         action={
           <Button asChild>
-            <Link href="/invoices/new">New invoice</Link>
+            <Link
+              href={
+                `/invoices${invoiceSearch({ ...query, status: "all", page: 1 })}` as Route
+              }
+            >
+              Clear filter
+            </Link>
           </Button>
         }
       />
@@ -161,63 +189,18 @@ export function InvoiceTable({
   }
 
   return (
-    <div className="grid gap-2" aria-busy={pending || undefined}>
-      {/* The hint and the bulk bar share one grid cell, so choosing a row
-          swaps them without moving the table under the pointer. */}
-      <div className="grid">
-        <Text
-          variant="caption"
-          tone="muted"
-          className={cn(
-            "col-start-1 row-start-1 self-center",
-            chosen.length > 0 && "invisible",
-          )}
-        >
-          Choose invoices to mark them paid or delete drafts.
-        </Text>
-        <BulkBar
-          count={chosen.length}
-          onClear={() => setChosen([])}
-          inert={chosen.length === 0}
-          className={cn(
-            "col-start-1 row-start-1",
-            chosen.length === 0 && "invisible",
-          )}
-        >
-          <BulkBarAction
-            disabled={payable === 0 || pending}
-            onClick={() => run("paid", markInvoicesPaid)}
-          >
-            <Icon icon={CircleCheck} size="button" />
-            Mark paid
-            {payable && payable < chosen.length ? ` (${String(payable)})` : ""}
-          </BulkBarAction>
-          <BulkBarAction
-            disabled={deletable === 0 || pending}
-            onClick={() => setConfirming(true)}
-          >
-            <Icon icon={Trash2} size="button" />
-            Delete drafts
-            {deletable && deletable < chosen.length
-              ? ` (${String(deletable)})`
-              : ""}
-          </BulkBarAction>
-        </BulkBar>
-      </div>
-
+    <div className="grid gap-4" aria-busy={pending || undefined}>
       {/* Phones: a Record list. Tablet and up: the table. */}
-      <div className="tablet:hidden">
-        <div className="py-2">
-          <Checkbox
-            checked={all}
-            indeterminate={chosen.length > 0 && !all}
-            onCheckedChange={(on) =>
-              setChosen(on ? optimistic.map((r) => r.id) : [])
-            }
-          >
-            Select all on this page
-          </Checkbox>
-        </div>
+      <div className="grid gap-3 tablet:hidden">
+        <Checkbox
+          checked={all}
+          indeterminate={chosen.length > 0 && !all}
+          onCheckedChange={(on) =>
+            setChosen(on ? optimistic.map((r) => r.id) : [])
+          }
+        >
+          Select all on this page
+        </Checkbox>
         <RecordList aria-label="Invoices">
           {optimistic.map((r) => (
             <InvoiceRecord
@@ -235,9 +218,14 @@ export function InvoiceTable({
             />
           ))}
         </RecordList>
+        {pagination}
       </div>
 
-      <TableWrap label="Invoices" className="hidden tablet:block">
+      <TableWrap
+        label="Invoices"
+        footer={pagination}
+        className="hidden tablet:flex"
+      >
         <Table>
           <TableHead>
             <TableRow>
@@ -270,31 +258,14 @@ export function InvoiceTable({
                   checked={chosen.includes(r.id)}
                   onCheckedChange={toggle(r.id)}
                 />
+                <TableCell main>
+                  <Link href={`/invoices/${r.id}`}>{r.id}</Link>
+                </TableCell>
+                <TableCell sub={r.project}>{r.client}</TableCell>
                 <TableCell>
-                  <Link
-                    href={`/invoices/${r.id}`}
-                    className="whitespace-nowrap"
-                  >
-                    <code>{r.id}</code>
-                  </Link>
+                  <StatusBadge status={r.status} />
                 </TableCell>
-                <TableCell>
-                  {r.client}
-                  <Text
-                    as="span"
-                    variant="caption"
-                    tone="muted"
-                    className="block"
-                  >
-                    {r.project}
-                  </Text>
-                </TableCell>
-                <TableCell>
-                  <StatusTag status={r.status} />
-                </TableCell>
-                <TableCell className="whitespace-nowrap">
-                  {formatDate(r.due)}
-                </TableCell>
+                <TableCell>{formatDate(r.due)}</TableCell>
                 <NumCell>
                   <Amount value={r.amount} />
                 </NumCell>
@@ -304,18 +275,47 @@ export function InvoiceTable({
         </Table>
       </TableWrap>
 
+      {/* It floats at the foot of the screen, so choosing a row never moves
+          the table under the pointer. TODO(finding 15): a phone drops the icons
+          and counts, or the bar's close button wraps to a second row. */}
+      {chosen.length > 0 ? (
+        <BulkBar count={chosen.length} onClear={() => setChosen([])}>
+          <BulkBarAction
+            disabled={payable === 0 || pending}
+            onClick={() => run("paid", markInvoicesPaid)}
+          >
+            <Icon icon={CircleCheck} className="hidden tablet:block" />
+            Mark paid
+            <Only count={payable} of={chosen.length} />
+          </BulkBarAction>
+          <BulkBarAction
+            disabled={deletable === 0 || pending}
+            onClick={() => setConfirming(true)}
+          >
+            <Icon icon={Trash2} className="hidden tablet:block" />
+            Delete drafts
+            <Only count={deletable} of={chosen.length} />
+          </BulkBarAction>
+        </BulkBar>
+      ) : null}
+
       <Dialog open={confirming} onOpenChange={setConfirming}>
-        <DialogContent>
-          <DialogTitle>
-            Delete {deletable} draft {deletable === 1 ? "invoice" : "invoices"}?
-          </DialogTitle>
-          <DialogDescription>
-            Only drafts are deleted. Issued invoices are tax documents and stay.
-            This cannot be undone.
-          </DialogDescription>
+        <DialogContent size="sm">
+          <DialogHeader dangerIcon={Trash2}>
+            <DialogTitle>
+              Delete {deletable} draft{" "}
+              {deletable === 1 ? "invoice" : "invoices"}?
+            </DialogTitle>
+          </DialogHeader>
+          <DialogBody>
+            <DialogDescription>
+              Only drafts are deleted. Issued invoices are tax documents and
+              stay. This cannot be undone.
+            </DialogDescription>
+          </DialogBody>
           <DialogActions>
             <DialogClose asChild>
-              <Button>Keep them</Button>
+              <Button>Cancel</Button>
             </DialogClose>
             <Button
               variant="danger"
@@ -334,6 +334,7 @@ export function InvoiceTable({
         <Toast
           key={toast.key}
           tone={toast.tone}
+          description={toast.detail}
           defaultOpen
           onOpenChange={(o) => !o && setToast(null)}
         >

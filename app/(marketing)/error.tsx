@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
-import { Alert, Button, Container, Heading } from "@rensaar/ui";
+import { Button, CableRouteArt, SystemPage } from "@rensaar/ui";
 
-// An error on a public page. The Nav and footer stay, so the person can try
+// An error on a public page. The bar and footer stay, so the person can try
 // again or go elsewhere.
 export default function MarketingError({
   error,
@@ -17,17 +17,21 @@ export default function MarketingError({
     console.error(error);
   }, [error]);
   return (
-    <Container className="grid max-w-tablet gap-4 py-8">
-      <Heading level={1}>Page not loaded</Heading>
-      <Alert tone="error" role="alert">
-        This page could not be loaded. Try again. If the error happens again,
-        quote this reference: <code>{error.digest ?? "none"}</code>.
-      </Alert>
-      <div>
+    <SystemPage
+      role="alert"
+      className="min-h-full"
+      art={<CableRouteArt />}
+      code="500"
+      title="Page not loaded"
+      actions={
         <Button variant="primary" onClick={() => retry()}>
           Try again
         </Button>
-      </div>
-    </Container>
+      }
+      meta={`Reference: ${error.digest ?? "none"}`}
+    >
+      This page could not be loaded. The fault is ours. Try again. If it happens
+      again, quote the reference below.
+    </SystemPage>
   );
 }

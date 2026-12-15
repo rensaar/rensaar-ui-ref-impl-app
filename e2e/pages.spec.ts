@@ -24,11 +24,7 @@ for (const theme of ["light", "dark"] as const) {
         "GST invoices in minutes. Paid on time.",
       );
       await expect(page).toHaveTitle(/^Rensaar Invoicing/);
-      // The top Nav, never the sidebar: one pattern per screen.
-      const nav = page.getByRole("navigation", { name: "Main" });
-      for (const name of ["Features", "How it works", "Details"]) {
-        await expect(nav.getByRole("link", { name })).toBeVisible();
-      }
+      // The site's bar, never the sidebar: one pattern per screen.
       await expect(
         page.getByRole("button", { name: "Open navigation" }),
       ).toHaveCount(0);
@@ -40,7 +36,46 @@ for (const theme of ["light", "dark"] as const) {
       );
       expect(overflow).toBeLessThanOrEqual(0);
       await expectAccessible(page);
+
+      // Below desktop the links fold into a sheet behind the menu button.
+      const menu = page.getByRole("button", { name: "Open menu" });
+      const folded = await menu.isVisible();
+      if (folded) await menu.click();
+      const nav = page.getByRole("navigation", { name: "Main" });
+      for (const name of ["Features", "How it works", "Details"]) {
+        await expect(nav.getByRole("link", { name })).toBeVisible();
+      }
+      if (folded) await expectAccessible(page);
       expect(errors).toEqual([]);
+    });
+
+    test("a page that doesn't exist is a 404 with a way back", async ({
+      page,
+    }) => {
+      const response = await page.goto("/no-such-page");
+      expect(response?.status()).toBe(404);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        "Page not found",
+      );
+      await expectAccessible(page);
+      await expect(
+        page.getByRole("link", { name: "Go to the home page" }),
+      ).toHaveAttribute("href", "/");
+      await page.getByRole("link", { name: "Go to the dashboard" }).click();
+      await expect(page).toHaveURL("/dashboard");
+    });
+
+    test("an invoice that doesn't exist is a 404 inside the shell", async ({
+      page,
+    }) => {
+      await page.goto("/invoices/INV-2099-9999");
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        "Invoice not found",
+      );
+      await expect(
+        page.getByRole("link", { name: "All invoices" }),
+      ).toBeVisible();
+      await expectAccessible(page);
     });
 
     for (const p of PAGES) {
@@ -77,28 +112,24 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
-test("a page that doesn't exist is a 404 with a way back", async ({ page }) => {
-  const response = await page.goto("/no-such-page");
-  expect(response?.status()).toBe(404);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Page not found",
-  );
-  await expect(
-    page.getByRole("link", { name: "Go to the home page" }),
-  ).toHaveAttribute("href", "/");
-  await page.getByRole("link", { name: "Go to the dashboard" }).click();
-  await expect(page).toHaveURL("/dashboard");
-  await expectAccessible(page);
-});
-
-test("an invoice that doesn't exist is a 404 inside the shell", async ({
+test("the list's pages say where they are and fit the screen", async ({
   page,
 }) => {
-  await page.goto("/invoices/INV-2099-9999");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Invoice not found",
+  await page.goto("/invoices?page=2");
+  const pages = page
+    .getByRole("navigation", { name: "Invoice pages" })
+    .filter({ visible: true });
+  await expect(pages).toContainText(/Showing 11–20 of \d+/);
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
   );
-  await expect(page.getByRole("link", { name: "All invoices" })).toBeVisible();
+  expect(overflow).toBeLessThanOrEqual(0);
+  await pages.getByRole("link", { name: "Previous" }).click();
+  await expect(page).toHaveURL("/invoices");
+  await expect(pages).toContainText(/Showing 1–10 of \d+/);
+  await expect(pages.getByRole("link", { name: "Previous" })).toBeDisabled();
 });
 
 test("the skip link passes the sidebar to the page", async ({ page }) => {
@@ -144,7 +175,7 @@ test("the landing page's call to action opens the dashboard", async ({
 }) => {
   await page.goto("/");
   await page
-    .getByRole("navigation", { name: "Main" })
+    .getByRole("banner")
     .getByRole("link", { name: "Start invoicing" })
     .click();
   await expect(page).toHaveURL("/dashboard");

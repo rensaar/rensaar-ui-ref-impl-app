@@ -37,7 +37,7 @@ test.describe("loading and errors", () => {
     await expect(
       page
         .getByRole("alert")
-        .filter({ hasText: "Invoices could not be loaded." }),
+        .filter({ hasText: "Invoices could not be loaded" }),
     ).toBeVisible();
     // Only the section failed: the page around it stays.
     await expect(

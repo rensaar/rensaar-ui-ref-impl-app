@@ -100,27 +100,27 @@ changing code, or the tests run against the old build.
 ## Upgrading
 
 - **`@rensaar/*`:** after each release, move the app to it on a branch:
-  `pnpm add @rensaar/ui@^<version>` (and `@rensaar/tokens` if it changed),
-  with the release-day exception in `pnpm-workspace.yaml` (PLAN §9), then
-  the checks and a pull request. CI is the smoke test: if it passes, merge
+  `pnpm add @rensaar/ui@^<version> @rensaar/tokens@^<version>` and
+  `pnpm add -D @rensaar/eslint-config@^<version>`, then the checks and a pull request. CI is the smoke test: if it passes, merge
   it. There is no Renovate (PLAN §9, decision 8).
 - **Next.js:** read the upgrade guide in `node_modules/next/dist/docs/` and
   follow the reminders `next build` prints (`AGENTS.md`). Keep `AGENTS.md`
   committed.
 - **Anything else:** check the version with `npm view <pkg> version` first.
   pnpm won't install a release younger than a day; wait rather than adding
-  an exception. The only exceptions are the exact `@rensaar/*` versions in
-  `pnpm-workspace.yaml` (see PLAN §9).
+  an exception. The only exception is `@rensaar/*`, in
+  `pnpm-workspace.yaml` (PLAN §9, decision 5).
 
 ## Troubleshooting
 
-| Symptom                                                 | Cause and fix                                                                                                              |
-| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm install`: E401 for `@rensaar/*`                   | `NPM_TOKEN` not set in this shell, or expired. `echo ${NPM_TOKEN:+set}`; open a new terminal; see PACKAGE-ACCESS           |
-| `pnpm install`: `ERR_PNPM_NO_MATURE_MATCHING_VERSION`   | The version is under a day old. Wait, or pin the previous version                                                          |
-| Build: "encountered URL data … outside of `<Suspense>`" | A `params`/`searchParams` read or a client URL hook in the shell. Move it into a Suspense boundary (see `app-sidebar.tsx`) |
-| Lint: `no-restricted-imports` with a layer message      | An import points outward. Move the code to the right layer, or go through `server/`                                        |
-| Lint: `react-hooks/set-state-in-effect`                 | Derived state in an effect. React to the action's result in the action wrapper, or use `useSyncExternalStore`              |
-| A page looks stale after a change                       | `pnpm start` serves the last build: rebuild. Data changes need `updateTag` in `server/`                                    |
-| e2e runs against old code                               | A server is still on port 3200. Stop it                                                                                    |
-| Styles missing for a component                          | `app/globals.css` must `@source` the library's `dist`                                                                      |
+| Symptom                                                 | Cause and fix                                                                                                                 |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm install`: E401 for `@rensaar/*`                   | `NPM_TOKEN` not set in this shell, or expired. `echo ${NPM_TOKEN:+set}`; open a new terminal; see PACKAGE-ACCESS              |
+| `pnpm install`: `ERR_PNPM_NO_MATURE_MATCHING_VERSION`   | The version is under a day old. Wait, or pin the previous version                                                             |
+| Build: "encountered URL data … outside of `<Suspense>`" | A `params`/`searchParams` read or a client URL hook in the shell. Move it into a Suspense boundary (see `app-sidebar.tsx`)    |
+| Lint: `no-restricted-imports` with a layer message      | An import points outward. Move the code to the right layer, or go through `server/`                                           |
+| Lint: `rensaar/no-literals`                             | A value from outside the design system (a hex, px, `-[...]` or an off-grid step). Use a theme utility; never silence the rule |
+| Lint: `react-hooks/set-state-in-effect`                 | Derived state in an effect. React to the action's result in the action wrapper, or use `useSyncExternalStore`                 |
+| A page looks stale after a change                       | `pnpm start` serves the last build: rebuild. Data changes need `updateTag` in `server/`                                       |
+| e2e runs against old code                               | A server is still on port 3200. Stop it                                                                                       |
+| Styles missing for a component                          | `app/globals.css` must `@source` the library's `dist`                                                                         |

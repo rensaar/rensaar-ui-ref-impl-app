@@ -12,8 +12,9 @@ import {
   Field,
   FileItem,
   FileList,
+  Icon,
   Input,
-  MultiCombobox,
+  MultiSelect,
   NumberInput,
   Radio,
   RadioGroup,
@@ -24,6 +25,7 @@ import {
   Switch,
   Textarea,
 } from "@rensaar/ui";
+import { X } from "lucide-react";
 import {
   createInvoice,
   type CreateInvoiceState,
@@ -31,9 +33,9 @@ import {
 import type { NewInvoiceField } from "@/lib/validation/invoice";
 
 const STEPS = [
-  { label: "Client and work", hint: "Who and what" },
-  { label: "Amount and tax", hint: "How much" },
-  { label: "Dates and delivery", hint: "When and to whom" },
+  { label: "Client", hint: "Who and what" },
+  { label: "Amount", hint: "How much, and tax" },
+  { label: "Delivery", hint: "When and to whom" },
 ] as const;
 
 /** Which step holds each field, so a server error can open the right step. */
@@ -111,7 +113,7 @@ export function NewInvoiceForm({ clients }: { clients: string[] }) {
       />
 
       {count > 0 ? (
-        <Alert tone="error" title="Check the invoice." role="alert">
+        <Alert tone="danger" title="Check the invoice" role="alert">
           {e.form ??
             `${String(count)} ${count === 1 ? "field needs" : "fields need"} a change.`}
         </Alert>
@@ -222,7 +224,7 @@ export function NewInvoiceForm({ clients }: { clients: string[] }) {
           />
         </Field>
         <Field label="Also notify" error={e.notify} help="Up to 4 people.">
-          <MultiCombobox
+          <MultiSelect
             name="notify"
             options={NOTIFY}
             values={notify}
@@ -231,7 +233,7 @@ export function NewInvoiceForm({ clients }: { clients: string[] }) {
         </Field>
         <div className="grid gap-2">
           <DropZone
-            title="Attach supporting files"
+            buttonLabel="Attach supporting files"
             hint="PDF or images, up to 10 files. This demo keeps only the file names."
             accept="application/pdf,image/*"
             multiple
@@ -251,11 +253,14 @@ export function NewInvoiceForm({ clients }: { clients: string[] }) {
                     <Button
                       type="button"
                       variant="ghost"
+                      size="sm"
+                      iconOnly
+                      aria-label={`Remove ${file.name}`}
                       onClick={() =>
                         setFiles((now) => now.filter((_, j) => j !== i))
                       }
                     >
-                      Remove
+                      <Icon icon={X} />
                     </Button>
                   }
                 />
@@ -300,9 +305,9 @@ export function NewInvoiceForm({ clients }: { clients: string[] }) {
             key="submit"
             type="submit"
             variant="primary"
-            disabled={pending}
+            loading={pending}
           >
-            {pending ? "Saving…" : "Save draft"}
+            Save draft
           </Button>
         )}
       </div>

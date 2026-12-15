@@ -3,12 +3,12 @@ import type { ReactNode } from "react";
 import { Amount, RecordLink, RecordListItem } from "@rensaar/ui";
 import type { InvoiceView } from "@/application/invoicing/views";
 import { formatDate } from "@/lib/format";
-import { StatusTag } from "../status-tag";
+import { StatusBadge } from "../status-badge";
 
 /**
- * An invoice as a record in the design system's Record list (1.10), for
- * phones: its ID and amount, then the client, a date and its status. Put
- * these in a `RecordList`; from tablet up the same invoices are a table.
+ * An invoice as a record in the design system's Record list, for phones: its
+ * ID and status, then the client, the amount and a date. Put these in a
+ * `RecordList`; from tablet up the same invoices are a table.
  */
 export function InvoiceRecord({
   invoice,
@@ -29,14 +29,15 @@ export function InvoiceRecord({
       select={select}
       title={
         <RecordLink asChild>
-          <Link href={`/invoices/${invoice.id}`}>
-            <code>{invoice.id}</code>
-          </Link>
+          <Link href={`/invoices/${invoice.id}`}>{invoice.id}</Link>
         </RecordLink>
       }
-      figure={<Amount value={invoice.amount} strong />}
-      meta={`${invoice.client} · ${date === "due" ? "due" : "issued"} ${formatDate(invoice[date])}`}
-      status={<StatusTag status={invoice.status} />}
+      status={<StatusBadge status={invoice.status} />}
+      meta={[
+        invoice.client,
+        <Amount key="amount" value={invoice.amount} />,
+        `${date === "due" ? "Due" : "Issued"} ${formatDate(invoice[date])}`,
+      ]}
     />
   );
 }
