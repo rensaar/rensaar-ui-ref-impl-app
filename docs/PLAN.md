@@ -2,7 +2,7 @@
 
 Status: **agreed 13 Dec 2026**, with the recommended choices in §9 (1–3).
 **Moved to the 2.0.0 packages and the Rensaar Web Design System on 15 Dec
-2026** (issue #11); §1 to §5 describe the app as it is now.
+2026** (issue #11), and to 2.0.1 on 16 Dec 2026; §1 to §5 describe the app as it is now.
 
 ## 1. What this app is for
 
@@ -26,13 +26,13 @@ in `node_modules/next/dist/docs`.
 | ------------------------ | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
 | Next.js                  | 16.5.1                                                             | App Router, Turbopack, `cacheComponents`, `partialPrefetching`, `typedRoutes`, React Compiler |
 | React                    | 19.3.1                                                             |                                                                                               |
-| `@rensaar/ui`            | `^2.0.0`                                                           | from GitHub Packages, never a workspace link or `file:` path                                  |
+| `@rensaar/ui`            | `^2.0.1`                                                           | from GitHub Packages, never a workspace link or `file:` path                                  |
 | `@rensaar/tokens`        | `^2.0.0`                                                           | same                                                                                          |
 | Tailwind CSS             | 4.3.5 + `@tailwindcss/turbopack`                                   | Next 16.5's default (see §8, a README fix)                                                    |
 | `lucide-react`           | the library's version                                              | the icons `SidebarLink` and `EmptyState` take (see §8)                                        |
 | TypeScript               | 6.0.3                                                              | TS 7 is out, but Next.js still needs TypeScript's JS API; same as the library                 |
 | Zod                      | 4.6.7                                                              | Server Action validation                                                                      |
-| `@rensaar/eslint-config` | `^2.0.0`                                                           | dev only: design-system values, no literals                                                   |
+| `@rensaar/eslint-config` | `^2.0.1`                                                           | dev only: design-system values, no literals                                                   |
 | ESLint                   | 10 + `eslint-config-next` 16.5.1                                   | core-web-vitals and TypeScript configs (includes `jsx-a11y`); no literal text in JSX          |
 | Prettier                 | 3.10.2                                                             |                                                                                               |
 | Playwright               | 1.66.0 + `@axe-core/playwright` 4.14.1 + `@next/playwright` 16.5.1 | e2e, axe, instant-navigation checks                                                           |
@@ -219,10 +219,11 @@ the workarounds.
 
 Findings 1 to 12 are from version 1 and keep its names (`Nav`,
 `MultiCombobox`, `EmptyState` for a 404); none is open. 13 to 15 are from the
-move to 2.0.0 (15 Dec 2026), 16 from the text catalog (16 Dec 2026). 13 to 15
-are [rensaar-ui#57](https://github.com/rensaar/rensaar-ui/issues/57); 16 is part of
-[rensaar-ui#55](https://github.com/rensaar/rensaar-ui/issues/55), which plans the
-`hwb()` half for 2.0.1.
+move to 2.0.0 (15 Dec 2026), 16 from the text catalog (16 Dec 2026), reported in
+[rensaar-ui#57](https://github.com/rensaar/rensaar-ui/issues/57) and
+[rensaar-ui#55](https://github.com/rensaar/rensaar-ui/issues/55). `@rensaar/ui`
+and `@rensaar/eslint-config` 2.0.1 fixed all four, so no finding is open and the
+code has no workaround left.
 
 **Status (13 Dec 2026):** `@rensaar/ui` 1.1.0 fixed 1, 2, 3, 5 and 6; 1.1.1
 finished 9 (1.1.0 only stopped the drawn box taking the click: the input was
@@ -249,10 +250,10 @@ shipped in 1.5.0 as `SkipLink`, which the marketing layout now starts with.
 | 10  | README and ARCHITECTURE §11 put `//npm.pkg.github.com/:_authToken=${NPM_TOKEN}` in the app's `.npmrc`. pnpm ignores `${…}` there (a cloned repo could send the token elsewhere), so installs and CI get 401. It belongs in `~/.npmrc` (or CI's), as PACKAGE-ACCESS already does.                                         | docs      | fixed (ADR 0008) |
 | 11  | The top `Nav` had no skip link: design system 1.10 added one to the App shell only. Design system 1.13 puts the `.skip-link` on Nav pages too; `@rensaar/ui` 1.5.0 ships `SkipLink`, first in the marketing layout.                                                                                                      | DS call   | fixed (1.5.0)    |
 | 12  | No theme switch in the design system or library, so the landing footer had its own `ThemeSwitch` built from `SegmentedControl`, with a "System until loaded" hook. Design system 1.12 added the Theme switch, and `@rensaar/ui` 1.4.0 ships `ThemeSwitch` and `SegmentedControl` `hideLabel`. The app's copies are gone. | DS call   | fixed (1.4.0)    |
-| 13  | `SiteNav` sits 32px further in than the page from 1280px up (brand at 72px, sections at 40px): its `max-w-marketing` box includes its own padding; `Section`, `Hero` and `SiteFooter` pad outside it. No workaround.                                                                                                     | bug       | open             |
-| 14  | `Combobox`: typing until one option is left and pressing Enter closes the list and chooses nothing; the text stays until the field loses focus, then clears. Arrow then Enter works, as documented. Should a single match, or the first, be highlighted? Same in version 1.                                              | DS call   | open             |
-| 15  | `BulkBar` with two actions doesn't fit 360px: the close button wraps to a second row of its own. The app hides the actions' icons and counts on phones.                                                                                                                                                                  | bug       | open             |
-| 16  | `rensaar/no-literals` reads a link such as `href="#add-client"` as a colour, because `#add` is followed by a word boundary; a `(?![\w-])` lookahead fixes it. It also misses `hwb()`. No workaround: the app has neither.                                                                                                | bug       | open             |
+| 13  | `SiteNav` sits 32px further in than the page from 1280px up (brand at 72px, sections at 40px): its `max-w-marketing` box includes its own padding; `Section`, `Hero` and `SiteFooter` pad outside it. No workaround.                                                                                                     | bug       | fixed (2.0.1)    |
+| 14  | `Combobox`: typing until one option is left and pressing Enter closes the list and chooses nothing; the text stays until the field loses focus, then clears. Arrow then Enter works, as documented. Should a single match, or the first, be highlighted? Same in version 1.                                              | DS call   | fixed (2.0.1)    |
+| 15  | `BulkBar` with two actions doesn't fit 360px: the close button wraps to a second row of its own. Since 2.0.1 the actions have their own row on phones, and the app shows their icons and counts again.                                                                                                                   | bug       | fixed (2.0.1)    |
+| 16  | `rensaar/no-literals` reads a link such as `href="#add-client"` as a colour, because `#add` is followed by a word boundary; a `(?![\w-])` lookahead fixes it. It also misses `hwb()`. No workaround: the app has neither.                                                                                                | bug       | fixed (2.0.1)    |
 
 Also for the library, not app-facing: `ci.yml` uses action tags while
 `release.yml` pins SHAs (added to issue #2).
