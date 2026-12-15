@@ -1,6 +1,7 @@
-import { AppShellBody, Skeleton } from "@rensaar/ui";
+import { Skeleton } from "@rensaar/ui";
 import { FiguresSkeleton } from "@/components/figures";
-import { PageHeader } from "@/components/page-header";
+import { NewInvoiceButton } from "@/components/invoices/new-invoice-button";
+import { Page } from "@/components/page";
 import { RECENT_COLUMNS } from "@/components/recent-invoices";
 import { TableSkeleton } from "@/components/table-skeleton";
 
@@ -8,13 +9,15 @@ import { TableSkeleton } from "@/components/table-skeleton";
 // same frame as the page, so nothing jumps when it arrives.
 export default function Loading() {
   return (
-    <>
-      <PageHeader title="Dashboard" />
-      <AppShellBody className="grid content-start gap-6" aria-busy="true">
+    <Page title="Dashboard" action={<NewInvoiceButton />} busy>
+      <div className="grid gap-3">
         <Skeleton variant="text" className="w-1/4" />
         <FiguresSkeleton />
+      </div>
+      <div className="grid gap-3">
+        <Skeleton variant="text" className="w-1/4" />
         <TableSkeleton label="recent invoices" columns={RECENT_COLUMNS} />
-      </AppShellBody>
-    </>
+      </div>
+    </Page>
   );
 }

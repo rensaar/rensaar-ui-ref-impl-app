@@ -6,9 +6,11 @@ import {
   Button,
   Dialog,
   DialogActions,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
+  DialogHeader,
   DialogTitle,
   DialogTrigger,
   Field,
@@ -25,7 +27,8 @@ const idle: ReminderState = { status: "idle" };
 /**
  * The dialog flow: a form in a Dialog, posted to a Server Action with
  * useActionState. Errors come back per field; on success the dialog closes
- * and a toast confirms. The button is disabled while it sends.
+ * and a toast confirms. The button shows that it is sending and ignores
+ * further presses.
  */
 export function ReminderDialog({ id, client }: { id: string; client: string }) {
   const [open, setOpen] = useState(false);
@@ -48,60 +51,68 @@ export function ReminderDialog({ id, client }: { id: string; client: string }) {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
           <Button>
-            <Icon icon={Send} size="button" />
+            <Icon icon={Send} />
             Send reminder
           </Button>
         </DialogTrigger>
         <DialogContent>
-          <DialogTitle>
-            Remind {client} about {id}
-          </DialogTitle>
-          <DialogDescription>
-            The client receives a copy of the invoice by email, with your
-            message.
-          </DialogDescription>
-          <form action={formAction} className="grid gap-4" noValidate>
-            <input type="hidden" name="id" value={id} />
-            {errors.form ? (
-              <Alert
-                tone="error"
-                title="The reminder was not sent."
-                role="alert"
+          <DialogHeader>
+            <DialogTitle>
+              Remind {client} about {id}
+            </DialogTitle>
+            <DialogDescription>
+              The client receives a copy of the invoice by email, with your
+              message.
+            </DialogDescription>
+          </DialogHeader>
+          <form action={formAction} noValidate>
+            <DialogBody>
+              <input type="hidden" name="id" value={id} />
+              {errors.form ? (
+                <Alert
+                  tone="danger"
+                  title="The reminder was not sent"
+                  role="alert"
+                >
+                  {errors.form}
+                </Alert>
+              ) : null}
+              <Field label="Send to" required error={errors.email}>
+                <Input
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  defaultValue={fields.email}
+                  placeholder="accounts@example.com"
+                />
+              </Field>
+              <Field
+                label="Message"
+                required
+                error={errors.message}
+                help="Say what is due and by when."
               >
-                {errors.form}
-              </Alert>
-            ) : null}
-            <Field label="Send to" required error={errors.email}>
-              <Input
-                name="email"
-                type="email"
-                autoComplete="email"
-                defaultValue={fields.email}
-                placeholder="accounts@example.com"
-              />
-            </Field>
-            <Field
-              label="Message"
-              required
-              error={errors.message}
-              help="Say what is due and by when."
-            >
-              <Textarea name="message" rows={4} defaultValue={fields.message} />
-            </Field>
+                <Textarea
+                  name="message"
+                  rows={4}
+                  defaultValue={fields.message}
+                />
+              </Field>
+            </DialogBody>
             <DialogActions>
               <DialogClose asChild>
                 <Button type="button">Cancel</Button>
               </DialogClose>
-              <Button type="submit" variant="primary" disabled={pending}>
-                {pending ? "Sending…" : "Send reminder"}
+              <Button type="submit" variant="primary" loading={pending}>
+                Send reminder
               </Button>
             </DialogActions>
           </form>
         </DialogContent>
       </Dialog>
       {state.status === "sent" ? (
-        <Toast key={state.at} tone="success" defaultOpen>
-          The reminder has been sent to {state.to}.
+        <Toast key={state.at} tone="success" defaultOpen description={state.to}>
+          Reminder sent
         </Toast>
       ) : null}
     </>

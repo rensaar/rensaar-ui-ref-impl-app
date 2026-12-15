@@ -14,11 +14,12 @@ export function CreatedToast({ id }: { id: string }) {
     <Toast
       tone="success"
       defaultOpen
+      description={id}
       onOpenChange={(open) => {
         if (!open) router.replace(path as Route, { scroll: false });
       }}
     >
-      Draft {id} has been saved.
+      Draft saved
     </Toast>
   );
 }

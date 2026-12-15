@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { AppShellBody, Skeleton } from "@rensaar/ui";
+import { Skeleton } from "@rensaar/ui";
 import { NewInvoiceForm } from "@/components/invoices/new-invoice-form";
-import { PageHeader } from "@/components/page-header";
+import { Page } from "@/components/page";
 import { getClientNames } from "@/server/invoicing";
 
 export const metadata: Metadata = { title: "New invoice" };
@@ -14,15 +14,23 @@ async function Form() {
 
 export default function NewInvoicePage() {
   return (
-    <>
-      <PageHeader title="New invoice" />
-      <AppShellBody>
-        <Suspense
-          fallback={<Skeleton variant="block" className="h-80 max-w-tablet" />}
-        >
-          <Form />
-        </Suspense>
-      </AppShellBody>
-    </>
+    <Page title="New invoice" parent={{ href: "/invoices", label: "Invoices" }}>
+      <Suspense fallback={<FormSkeleton />}>
+        <Form />
+      </Suspense>
+    </Page>
+  );
+}
+
+/** The first step's shape: the stepper, three fields and a button. */
+function FormSkeleton() {
+  return (
+    <div className="grid max-w-tablet gap-6" aria-busy="true">
+      <Skeleton className="h-10" />
+      <Skeleton className="h-16" />
+      <Skeleton className="h-16" />
+      <Skeleton className="h-24" />
+      <Skeleton className="h-10 w-20" />
+    </div>
   );
 }

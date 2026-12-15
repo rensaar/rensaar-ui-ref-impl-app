@@ -14,7 +14,7 @@ import {
 import { getRecentInvoices } from "@/server/invoicing";
 import { formatDate } from "@/lib/format";
 import { InvoiceRecord } from "./invoices/invoice-rows";
-import { StatusTag } from "./status-tag";
+import { StatusBadge } from "./status-badge";
 
 export const RECENT_COLUMNS = [
   "Invoice",
@@ -35,7 +35,7 @@ export async function RecentInvoices() {
           ))}
         </RecordList>
       </div>
-      <TableWrap label="Recent invoices" className="hidden tablet:block">
+      <TableWrap label="Recent invoices" className="hidden tablet:flex">
         <Table>
           <TableHead>
             <TableRow>
@@ -49,21 +49,14 @@ export async function RecentInvoices() {
           <TableBody>
             {rows.map((i) => (
               <TableRow key={i.id}>
-                <TableCell>
-                  <Link
-                    href={`/invoices/${i.id}`}
-                    className="whitespace-nowrap"
-                  >
-                    <code>{i.id}</code>
-                  </Link>
+                <TableCell main>
+                  <Link href={`/invoices/${i.id}`}>{i.id}</Link>
                 </TableCell>
                 <TableCell>{i.client}</TableCell>
                 <TableCell>
-                  <StatusTag status={i.status} />
+                  <StatusBadge status={i.status} />
                 </TableCell>
-                <TableCell className="whitespace-nowrap">
-                  {formatDate(i.issued)}
-                </TableCell>
+                <TableCell>{formatDate(i.issued)}</TableCell>
                 <NumCell>
                   <Amount value={i.amount} />
                 </NumCell>

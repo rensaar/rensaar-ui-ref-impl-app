@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
-import { AppShellBody, Button } from "@rensaar/ui";
 import { InvoiceFilters } from "@/components/invoices/invoice-filters";
 import { InvoicePagination } from "@/components/invoices/invoice-pagination";
 import { InvoiceTable } from "@/components/invoices/invoice-table";
-import { PageHeader } from "@/components/page-header";
+import { NewInvoiceButton } from "@/components/invoices/new-invoice-button";
+import { Page } from "@/components/page";
 import { TableSkeleton } from "@/components/table-skeleton";
 import { parseInvoiceQuery } from "@/lib/search";
 import { maybeFail } from "@/server/faults";
@@ -28,8 +27,11 @@ async function InvoiceList({
   return (
     <>
       <InvoiceFilters query={shown} />
-      <InvoiceTable rows={page.rows} query={shown} />
-      <InvoicePagination query={shown} pages={page.pages} />
+      <InvoiceTable
+        rows={page.rows}
+        query={shown}
+        pagination={<InvoicePagination query={shown} page={page} />}
+      />
     </>
   );
 }
@@ -39,24 +41,14 @@ async function InvoiceList({
 // shell are sent at once.
 export default function InvoicesPage({ searchParams }: PageProps<"/invoices">) {
   return (
-    <>
-      <PageHeader
-        title="Invoices"
-        action={
-          <Button asChild variant="primary">
-            <Link href="/invoices/new">New invoice</Link>
-          </Button>
+    <Page title="Invoices" action={<NewInvoiceButton />}>
+      <Suspense
+        fallback={
+          <TableSkeleton label="invoices" columns={COLUMNS} rows={10} />
         }
-      />
-      <AppShellBody className="grid content-start gap-4">
-        <Suspense
-          fallback={
-            <TableSkeleton label="invoices" columns={COLUMNS} rows={10} />
-          }
-        >
-          <InvoiceList searchParams={searchParams} />
-        </Suspense>
-      </AppShellBody>
-    </>
+      >
+        <InvoiceList searchParams={searchParams} />
+      </Suspense>
+    </Page>
   );
 }

@@ -1,6 +1,7 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
+import { app } from "@rensaar/eslint-config";
 
 // The layers of the domain-driven design, enforced. Dependencies point inward:
 // app → server → application → domain; infrastructure implements the
@@ -19,6 +20,8 @@ const layer = (files, forbidden, why) => ({
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  // Colours, sizes and the rest come from the design system's tokens only.
+  app(),
   layer(
     ["domain/**"],
     [

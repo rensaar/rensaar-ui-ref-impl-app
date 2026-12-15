@@ -1,24 +1,24 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { type ReactNode, Suspense } from "react";
 import {
   Amount,
-  AppShellBody,
-  Breadcrumb,
-  BreadcrumbLink,
-  BreadcrumbPage,
   Card,
-  CardKicker,
+  CardBody,
+  DescriptionDetails,
+  DescriptionItem,
+  DescriptionList,
+  DescriptionTerm,
   Skeleton,
-  Text,
 } from "@rensaar/ui";
 import { CreatedToast } from "@/components/invoices/created-toast";
 import { ReminderDialog } from "@/components/invoices/reminder-dialog";
-import { PageHeader } from "@/components/page-header";
-import { StatusTag } from "@/components/status-tag";
+import { Page } from "@/components/page";
+import { StatusBadge } from "@/components/status-badge";
 import { formatDate } from "@/lib/format";
 import { getInvoice } from "@/server/invoicing";
+
+const PARENT = { href: "/invoices", label: "Invoices" } as const;
 
 export async function generateMetadata({
   params,
@@ -27,22 +27,23 @@ export async function generateMetadata({
   return { title: id };
 }
 
-function Fact({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
+/** The invoice's facts; the skeleton shows the same card while they load. */
+function Facts({ facts }: { facts: readonly [string, ReactNode][] }) {
   return (
-    <div className="grid gap-1">
-      <dt>
-        <Text as="span" variant="data-label" tone="muted">
-          {label}
-        </Text>
-      </dt>
-      <dd className="m-0">{children}</dd>
-    </div>
+    <Card className="max-w-prose">
+      <CardBody>
+        <DescriptionList>
+          {facts.map(([label, value]) => (
+            <DescriptionItem key={label}>
+              <DescriptionTerm>{label}</DescriptionTerm>
+              <DescriptionDetails numeric={label === "Amount"}>
+                {value}
+              </DescriptionDetails>
+            </DescriptionItem>
+          ))}
+        </DescriptionList>
+      </CardBody>
+    </Card>
   );
 }
 
@@ -57,43 +58,29 @@ async function InvoiceDetail({
   // this segment's not-found.tsx inside the shell.
   if (!invoice) notFound();
   return (
-    <>
-      <PageHeader
-        title={invoice.id}
-        action={
-          invoice.canBeReminded ? (
-            <ReminderDialog id={invoice.id} client={invoice.client} />
-          ) : null
-        }
+    <Page
+      title={invoice.id}
+      description={invoice.project}
+      parent={PARENT}
+      badge={<StatusBadge status={invoice.status} />}
+      action={
+        invoice.canBeReminded ? (
+          <ReminderDialog id={invoice.id} client={invoice.client} />
+        ) : null
+      }
+    >
+      <Facts
+        facts={[
+          ["Client", invoice.client],
+          ["Amount", <Amount key="amount" value={invoice.amount} />],
+          ["Issued", formatDate(invoice.issued)],
+          ["Due", formatDate(invoice.due)],
+        ]}
       />
-      <AppShellBody className="grid content-start max-w-desktop gap-4">
-        <Breadcrumb>
-          <BreadcrumbLink asChild>
-            <Link href="/invoices">Invoices</Link>
-          </BreadcrumbLink>
-          <BreadcrumbPage>{invoice.id}</BreadcrumbPage>
-        </Breadcrumb>
-        <Card>
-          <CardKicker>{invoice.project}</CardKicker>
-          <dl className="m-0 mt-3 grid grid-cols-2 gap-4 desktop:grid-cols-3">
-            <Fact label="Client">{invoice.client}</Fact>
-            <Fact label="Status">
-              <StatusTag status={invoice.status} />
-            </Fact>
-            <Fact label="Amount">
-              <Text as="span" variant="data-strong">
-                <Amount value={invoice.amount} />
-              </Text>
-            </Fact>
-            <Fact label="Issued">{formatDate(invoice.issued)}</Fact>
-            <Fact label="Due">{formatDate(invoice.due)}</Fact>
-          </dl>
-        </Card>
-        <Suspense>
-          <CreatedToast id={invoice.id} />
-        </Suspense>
-      </AppShellBody>
-    </>
+      <Suspense>
+        <CreatedToast id={invoice.id} />
+      </Suspense>
+    </Page>
   );
 }
 
@@ -106,16 +93,22 @@ export default function InvoicePage({ params }: PageProps<"/invoices/[id]">) {
 }
 
 function DetailSkeleton() {
+  const value = <Skeleton variant="text" className="w-1/2" />;
   return (
-    <>
-      <PageHeader title={<Skeleton variant="text" className="w-1/4" />} />
-      <AppShellBody
-        className="grid content-start max-w-desktop gap-4"
-        aria-busy="true"
-      >
-        <Skeleton variant="text" className="w-1/3" />
-        <Skeleton variant="block" className="h-40" />
-      </AppShellBody>
-    </>
+    <Page
+      title={<Skeleton variant="text" className="w-32" />}
+      description={<Skeleton variant="text" className="w-1/4" />}
+      parent={PARENT}
+      busy
+    >
+      <Facts
+        facts={[
+          ["Client", value],
+          ["Amount", value],
+          ["Issued", value],
+          ["Due", value],
+        ]}
+      />
+    </Page>
   );
 }

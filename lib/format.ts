@@ -1,5 +1,5 @@
 import type { InvoiceStatus } from "@/domain/invoicing";
-import type { TagTone } from "@rensaar/ui";
+import type { BadgeTone } from "@rensaar/ui";
 
 // Fixed locale and time zone, so the server and the browser print the same
 // text and hydration never mismatches.
@@ -21,9 +21,9 @@ export const statusLabel: Record<InvoiceStatus, string> = {
   overdue: "Overdue",
 };
 
-export const statusTone: Record<InvoiceStatus, TagTone> = {
+export const statusTone: Record<InvoiceStatus, BadgeTone> = {
   draft: "neutral",
-  sent: "accent",
+  sent: "brand",
   paid: "success",
-  overdue: "error",
+  overdue: "danger",
 };
