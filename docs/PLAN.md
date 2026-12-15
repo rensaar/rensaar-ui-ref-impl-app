@@ -219,8 +219,10 @@ the workarounds.
 
 Findings 1 to 12 are from version 1 and keep its names (`Nav`,
 `MultiCombobox`, `EmptyState` for a 404); none is open. 13 to 15 are from the
-move to 2.0.0 (15 Dec 2026), 16 from the text catalog (16 Dec 2026); they are
-not yet reported on `rensaar-ui`.
+move to 2.0.0 (15 Dec 2026), 16 from the text catalog (16 Dec 2026). 13 to 15
+are [rensaar-ui#57](https://github.com/rensaar/rensaar-ui/issues/57); 16 is part of
+[rensaar-ui#55](https://github.com/rensaar/rensaar-ui/issues/55), which plans the
+`hwb()` half for 2.0.1.
 
 **Status (13 Dec 2026):** `@rensaar/ui` 1.1.0 fixed 1, 2, 3, 5 and 6; 1.1.1
 finished 9 (1.1.0 only stopped the drawn box taking the click: the input was
