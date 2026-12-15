@@ -44,7 +44,9 @@ you use a Next.js API.
   Leave rules to the domain. Never trust what the browser sent.
 - **Every route** gets `loading.tsx`, `error.tsx` and, if it takes an id,
   `not-found.tsx`. Request-time reads (`params`, `searchParams`, client URL
-  hooks) go inside `<Suspense>` so the static shell stays instant.
+  hooks) go inside `<Suspense>` so the static shell stays instant. A page
+  that reads no data, such as the landing page, has no `loading.tsx`: it would
+  only hide the finished page behind a skeleton.
 - **Phones get their own layout.** Check 360, 768 and 1280 px. No sideways
   page scroll, 44px touch targets, and no squeezed desktop tables.
 - **Accessible in both themes.** axe passes in light and dark; keyboard and
@@ -53,6 +55,10 @@ you use a Next.js API.
   (`react-hooks/set-state-in-effect`) is on. React to an action's result
   inside the action wrapper, and use `useSyncExternalStore` for browser-only
   values.
+- **Tests test logic.** A rule, a calculation, parsing, or a flow that can
+  break. No test for coverage's sake, and none that is vague, trivial or a
+  repeat of one here or in `@rensaar/ui`. See
+  [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#what-gets-a-test).
 - **Never weaken a check.** Don't disable a lint rule, test or axe rule. If
   a check fails and can't be fixed cleanly, stop and report.
 
