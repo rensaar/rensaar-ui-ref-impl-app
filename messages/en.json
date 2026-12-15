@@ -1,0 +1,323 @@
+{
+  "app": {
+    "name": "Rensaar reference app",
+    "brand": "Rensaar",
+    "description": "The reference implementation of a Rensaar web app, built only from @rensaar/ui.",
+    "sampleData": "Sample data"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "invoices": "Invoices",
+    "newInvoice": "New invoice",
+    "allInvoices": "All invoices",
+    "settings": "Settings"
+  },
+  "states": {
+    "tryAgain": "Try again",
+    "noReference": "none",
+    "reference": "Reference: {reference}",
+    "appNotLoaded": "App not loaded",
+    "appNotLoadedDetail": "The app could not be loaded. The fault is ours. Try again. If it happens again, quote the reference below.",
+    "pageNotLoaded": "Page not loaded",
+    "pageNotLoadedDetail": "This page could not be loaded. The fault is ours. Try again. If it happens again, quote the reference below.",
+    "sectionNotLoaded": "{section} could not be loaded",
+    "sectionNotLoadedDetail": "Try again. If the error happens again, quote this reference: {reference}.",
+    "pageNotFound": "Page not found",
+    "pageNotFoundDetail": "The address may be mistyped, or the page has moved.",
+    "goToDashboard": "Go to the dashboard",
+    "goHome": "Go to the home page"
+  },
+  "landing": {
+    "title": "Rensaar Invoicing: GST invoices, paid on time",
+    "description": "GST-ready invoices, reminders for late payers and a clear view of who owes what. For freelancers, studios and small firms in India.",
+    "start": "Start invoicing",
+    "hero": {
+      "title": "GST invoices in minutes. Paid on time.",
+      "lead": "Rensaar Invoicing makes GST-ready invoices, tracks what is due and sends reminders to clients who pay late. It is built for freelancers, studios and small firms in India.",
+      "more": "See how it works"
+    },
+    "glance": {
+      "title": "Your year, at a glance",
+      "account": "Sample account",
+      "value": "₹ [N]",
+      "billed": "Every invoice sent this year, tax included",
+      "received": "Invoices marked paid",
+      "outstanding": "Sent and not yet paid, overdue included",
+      "overdue": "Past the due date and unpaid"
+    },
+    "features": {
+      "name": "Features",
+      "title": "Tax, reminders and filters",
+      "tax": {
+        "title": "CGST, SGST or IGST",
+        "body": "Enter the amount before tax and choose the rate. A supply within the state carries CGST and SGST; a supply between states carries IGST."
+      },
+      "reminders": {
+        "title": "Reminders in one step",
+        "body": "Overdue invoices stand out on the dashboard. Send a reminder from the invoice, to the address you choose and with your own message."
+      },
+      "filters": {
+        "title": "Filters and batch actions",
+        "body": "Filter by status, sort by date or amount, and mark a batch as paid at once. A filtered list keeps its link, so you can share it."
+      }
+    },
+    "steps": {
+      "name": "How it works",
+      "title": "From draft to paid in 3 steps",
+      "items": [
+        {
+          "title": "Create",
+          "body": "Client, project, amount, GST and due date. Attach timesheets as PDF or images, and copy in up to 4 people."
+        },
+        {
+          "title": "Send",
+          "body": "A sent invoice is a tax document. It cannot be deleted, only marked paid. Drafts can be deleted until they are sent."
+        },
+        {
+          "title": "Get paid",
+          "body": "Mark it paid when the money arrives. The received and outstanding figures update at once."
+        }
+      ]
+    },
+    "quote": {
+      "label": "What customers say",
+      "text": "“[A short quote from a customer about the time or money invoicing now saves them.]”",
+      "source": "[Name], [role], [company]"
+    },
+    "details": {
+      "name": "Details",
+      "title": "Before you start",
+      "items": [
+        {
+          "title": "Changing a sent invoice",
+          "body": "A sent invoice is a tax document and cannot be changed. Mark it paid, or issue a new one."
+        },
+        {
+          "title": "Phones",
+          "body": "Each screen has a phone layout, and invoice lists become cards."
+        },
+        {
+          "title": "Price",
+          "body": "[PRICE AND PLANS]"
+        },
+        {
+          "title": "Trying it first",
+          "body": "The app opens with sample invoices, so each step can be tried before you add your own."
+        }
+      ]
+    },
+    "closing": {
+      "title": "Send your next invoice today",
+      "text": "The app needs no setup. Open the dashboard and create your first invoice."
+    },
+    "footer": {
+      "description": "GST-ready invoices for freelancers, studios and small firms in India.",
+      "legal": "© 2026 Rensaar Private Limited",
+      "product": "Product",
+      "app": "App"
+    }
+  },
+  "dashboard": {
+    "figures": {
+      "title": "This year",
+      "label": "Headline figures",
+      "loading": "Loading headline figures",
+      "billed": "Billed",
+      "billedNote": "Sent, paid and overdue",
+      "received": "Received",
+      "receivedNote": "Paid invoices",
+      "outstanding": "Outstanding",
+      "outstandingNote": "Billed, not yet paid",
+      "overdue": "Overdue",
+      "overdueNote": {
+        "one": "{count} invoice past the due date",
+        "other": "{count} invoices past the due date"
+      }
+    },
+    "recent": {
+      "title": "Recent invoices",
+      "loading": "Loading recent invoices"
+    }
+  },
+  "invoice": {
+    "name": "Invoice",
+    "client": "Client",
+    "status": "Status",
+    "issued": "Issued",
+    "due": "Due",
+    "amount": "Amount",
+    "issuedOn": "Issued {date}",
+    "dueOn": "Due {date}",
+    "statuses": {
+      "draft": "Draft",
+      "sent": "Sent",
+      "paid": "Paid",
+      "overdue": "Overdue"
+    },
+    "notFound": "Invoice not found",
+    "notFoundShort": "Not found",
+    "notFoundDetail": "No invoice has that number. It may have been deleted as a draft, or the number is mistyped.",
+    "draftSaved": "Draft saved"
+  },
+  "invoices": {
+    "loading": "Loading invoices",
+    "select": "Select {id}",
+    "selectAll": "Select all on this page",
+    "selectAllLabel": "Select all invoices on this page",
+    "filters": {
+      "status": "Status",
+      "all": "All",
+      "sortBy": "Sort by",
+      "dueLatest": "Due date, latest first",
+      "dueEarliest": "Due date, earliest first",
+      "amountLargest": "Amount, largest first",
+      "amountSmallest": "Amount, smallest first",
+      "clientAToZ": "Client, A to Z",
+      "numberNewest": "Invoice number, newest first"
+    },
+    "pages": {
+      "label": "Invoice pages",
+      "showing": "Showing {first}–{last} of {total}"
+    },
+    "empty": {
+      "title": "No invoices yet",
+      "detail": "Create the first one. It is saved as a draft until you send it."
+    },
+    "noneWithStatus": {
+      "draft": "No draft invoices",
+      "sent": "No sent invoices",
+      "paid": "No paid invoices",
+      "overdue": "No overdue invoices",
+      "detail": "No invoice has this status. Clear the filter to see the rest.",
+      "clear": "Clear filter"
+    },
+    "bulk": {
+      "markPaid": "Mark paid",
+      "deleteDrafts": "Delete drafts",
+      "only": "({count})",
+      "chooseFirst": "Choose invoices first.",
+      "markedPaid": {
+        "one": "{count} invoice marked paid",
+        "other": "{count} invoices marked paid"
+      },
+      "deleted": {
+        "one": "{count} invoice deleted",
+        "other": "{count} invoices deleted"
+      },
+      "notChanged": "{count} not changed. {reason}"
+    },
+    "confirmDelete": {
+      "title": {
+        "one": "Delete {count} draft invoice?",
+        "other": "Delete {count} draft invoices?"
+      },
+      "detail": "Only drafts are deleted. Issued invoices are tax documents and stay. This cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete drafts"
+    }
+  },
+  "newInvoice": {
+    "steps": {
+      "client": "Client",
+      "clientHint": "Who and what",
+      "amount": "Amount",
+      "amountHint": "How much, and tax",
+      "delivery": "Delivery",
+      "deliveryHint": "When and to whom"
+    },
+    "check": "Check the invoice",
+    "fieldsToChange": {
+      "one": "{count} field needs a change.",
+      "other": "{count} fields need a change."
+    },
+    "client": "Client",
+    "clientHelp": "Start typing to find a client.",
+    "project": "Project",
+    "description": "Description",
+    "descriptionHelp": "Shown on the invoice under the project.",
+    "amount": "Amount before tax",
+    "gstRate": "GST rate",
+    "percent": "{rate}%",
+    "supply": "Type of supply",
+    "supplyHelp": "Within the state: CGST and SGST. Between states: IGST.",
+    "supplyIntra": "Within the state",
+    "supplyInter": "Between states",
+    "reverseCharge": "Tax payable on reverse charge",
+    "billing": "Billing",
+    "billingMilestone": "Milestone",
+    "billingMonthly": "Monthly",
+    "billingOneOff": "One-off",
+    "due": "Due date",
+    "period": "Service period",
+    "notify": "Also notify",
+    "notifyHelp": "Up to 4 people.",
+    "notifyAccounts": "Accounts team",
+    "notifyProjectManager": "Project manager",
+    "notifyDirector": "Director",
+    "notifyClientFinance": "Client finance",
+    "attach": "Attach supporting files",
+    "attachHint": "PDF or images, up to 10 files. This demo keeps only the file names.",
+    "attached": "Attached files",
+    "removeFile": "Remove {file}",
+    "emailCopy": "Email yourself a copy",
+    "back": "Back",
+    "next": "Next",
+    "save": "Save draft",
+    "errors": {
+      "client": "Choose a client.",
+      "projectShort": "Name the project in at least 3 characters.",
+      "projectLong": "Keep the project name under 80 characters.",
+      "descriptionLong": "Keep the description under 500 characters.",
+      "amount": "Enter the amount in rupees, like 4,82,500.",
+      "gstRate": "Choose a GST rate.",
+      "supply": "Choose the type of supply.",
+      "billing": "Choose how this is billed.",
+      "date": "Choose a date.",
+      "periodEnd": "The period ends before it starts."
+    }
+  },
+  "reminder": {
+    "send": "Send reminder",
+    "title": "Remind {client} about {id}",
+    "detail": "The client receives a copy of the invoice by email, with your message.",
+    "notSent": "The reminder was not sent",
+    "email": "Send to",
+    "emailExample": "accounts@example.com",
+    "message": "Message",
+    "messageHelp": "Say what is due and by when.",
+    "cancel": "Cancel",
+    "sent": "Reminder sent",
+    "subject": "Reminder: invoice {id}",
+    "errors": {
+      "email": "Enter an email address, like accounts@example.com.",
+      "messageShort": "Write at least 10 characters.",
+      "messageLong": "Keep the message under 500 characters."
+    }
+  },
+  "settings": {
+    "appearance": "Appearance",
+    "about": "About",
+    "theme": "Light or dark",
+    "themeDetail": "System follows the device’s setting.",
+    "appDetail": "What every Rensaar web app starts from.",
+    "builtFrom": "Built only from {ui} and {tokens}, as every Rensaar web app should be.",
+    "data": "Data",
+    "dataDetail": "Every figure here is sample data.",
+    "dataStore": "Invoices live in memory on the server and reset when it restarts."
+  },
+  "refusals": {
+    "invalid-id": "\"{id}\" is not an invoice number.",
+    "not-found": "{id} no longer exists.",
+    "numbering-exhausted": "No invoice numbers left in {year}.",
+    "missing-client": "An invoice needs a client.",
+    "missing-project": "An invoice needs a project.",
+    "due-before-issue": "The due date is before the issue date.",
+    "amount-not-a-number": "The amount must be a number.",
+    "amount-not-positive": "The amount must be more than zero.",
+    "amount-too-large": "The amount is more than ₹ 100 crore. Check the amount.",
+    "already-paid": "{id} is already paid.",
+    "not-sent": "{id} is a draft; send it before marking it paid.",
+    "already-issued": "{id} has been issued. Cancel it with a credit note instead.",
+    "not-owed": "{id} isn't owed; there is nothing to remind about."
+  }
+}

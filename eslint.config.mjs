@@ -22,6 +22,18 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // Colours, sizes and the rest come from the design system's tokens only.
   app(),
+  // Every word a person reads comes from the catalog, messages/en.json, through
+  // lib/messages.ts. This finds text between tags; props are not checked, since
+  // the rule can't tell a label from a class name, so reviews look for those.
+  {
+    files: ["app/**/*.tsx", "components/**/*.tsx"],
+    rules: {
+      "react/jsx-no-literals": [
+        "error",
+        { noStrings: true, ignoreProps: true, allowedStrings: [] },
+      ],
+    },
+  },
   layer(
     ["domain/**"],
     [

@@ -2,7 +2,11 @@
 
 import { useEffect } from "react";
 import { Alert, Button } from "@rensaar/ui";
+import { fill, messages } from "@/lib/messages";
 import { Page } from "./page";
+import { Sentence } from "./sentence";
+
+const text = messages.states;
 
 /**
  * The body of every section's error.tsx. The shell and sidebar stay, so the
@@ -25,17 +29,21 @@ export function SectionError({
     <Page title={title}>
       <Alert
         tone="danger"
-        title={`${title} could not be loaded`}
+        title={fill(text.sectionNotLoaded, { section: title })}
         role="alert"
         className="max-w-prose"
         actions={
           <Button size="sm" onClick={() => retry()}>
-            Try again
+            {text.tryAgain}
           </Button>
         }
       >
-        Try again. If the error happens again, quote this reference:{" "}
-        <code>{error.digest ?? "none"}</code>.
+        <Sentence
+          message={text.sectionNotLoadedDetail}
+          values={{
+            reference: <code>{error.digest ?? text.noReference}</code>,
+          }}
+        />
       </Alert>
     </Page>
   );

@@ -6,7 +6,10 @@ import {
   type InvoicePage,
   type InvoiceQuery,
 } from "@/application/invoicing/views";
+import { fill, messages } from "@/lib/messages";
 import { invoiceSearch } from "@/lib/search";
+
+const text = messages.invoices.pages;
 
 /** Real links: pages work without JavaScript and can be opened in a new tab. */
 export function InvoicePagination({
@@ -20,9 +23,9 @@ export function InvoicePagination({
   const href = (to: number) =>
     `/invoices${invoiceSearch({ ...query, page: to })}` as Route;
   return (
-    <Pagination label="Invoice pages">
+    <Pagination label={text.label}>
       <PageSummary>
-        Showing {first}–{first + rows.length - 1} of {total}
+        {fill(text.showing, { first, last: first + rows.length - 1, total })}
       </PageSummary>
       {page === 1 ? (
         <PagePrevious disabled />

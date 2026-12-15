@@ -3,7 +3,10 @@
 // The last line of defence: an error in the root layout itself. It replaces
 // the root layout, so it brings its own <html>, stylesheet and theme script.
 import { Button, CableRouteArt, SystemPage, ThemeScript } from "@rensaar/ui";
+import { fill, messages, pageTitle } from "@/lib/messages";
 import "./globals.css";
+
+const text = messages.states;
 
 export default function GlobalError({
   error,
@@ -16,23 +19,24 @@ export default function GlobalError({
     <html lang="en" suppressHydrationWarning>
       <head>
         <ThemeScript />
-        <title>App not loaded · Rensaar reference app</title>
+        <title>{pageTitle(text.appNotLoaded)}</title>
       </head>
       <body>
         <main>
           <SystemPage
             art={<CableRouteArt />}
             code="500"
-            title="App not loaded"
+            title={text.appNotLoaded}
             actions={
               <Button variant="primary" onClick={() => retry()}>
-                Try again
+                {text.tryAgain}
               </Button>
             }
-            meta={`Reference: ${error.digest ?? "none"}`}
+            meta={fill(text.reference, {
+              reference: error.digest ?? text.noReference,
+            })}
           >
-            The app could not be loaded. The fault is ours. Try again. If it
-            happens again, quote the reference below.
+            {text.appNotLoadedDetail}
           </SystemPage>
         </main>
       </body>

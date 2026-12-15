@@ -29,6 +29,12 @@ you use a Next.js API.
   (`-[...]`), and no spacing off the design system's steps. Use only the
   theme utilities `@rensaar/ui/theme.css` defines. No new colours, radii or
   shadows, no emoji. The `@rensaar/eslint-config` preset enforces this.
+- **Words come from the catalog.** Every string a person reads, labels,
+  placeholders, page titles and error messages included, is in
+  `messages/en.json` and reaches the code through `lib/messages.ts`, never as
+  a literal. Keep sentences whole: use a `{slot}`, not joined pieces. The
+  domain refuses with a code, and `refusal()` gives the words. ESLint finds
+  text between tags; props and other strings are yours to check.
 - **Layers.** Dependencies point inward:
   - `app` and `components` → `server` → `application` → `domain`;
   - `infrastructure` implements ports;

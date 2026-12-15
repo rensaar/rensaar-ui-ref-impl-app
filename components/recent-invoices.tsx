@@ -13,15 +13,20 @@ import {
 } from "@rensaar/ui";
 import { getRecentInvoices } from "@/server/invoicing";
 import { formatDate } from "@/lib/format";
+import { messages } from "@/lib/messages";
 import { InvoiceRecord } from "./invoices/invoice-rows";
 import { StatusBadge } from "./status-badge";
 
+const text = messages.invoice;
+const title = messages.dashboard.recent.title;
+
+/** The table's columns, shared with its skeleton. */
 export const RECENT_COLUMNS = [
-  "Invoice",
-  "Client",
-  "Status",
-  "Issued",
-  "Amount",
+  text.name,
+  text.client,
+  text.status,
+  text.issued,
+  text.amount,
 ];
 
 export async function RecentInvoices() {
@@ -29,21 +34,21 @@ export async function RecentInvoices() {
   return (
     <>
       <div className="tablet:hidden">
-        <RecordList aria-label="Recent invoices">
+        <RecordList aria-label={title}>
           {rows.map((i) => (
             <InvoiceRecord key={i.id} invoice={i} date="issued" />
           ))}
         </RecordList>
       </div>
-      <TableWrap label="Recent invoices" className="hidden tablet:flex">
+      <TableWrap label={title} className="hidden tablet:flex">
         <Table>
           <TableHead>
             <TableRow>
-              <TableHeaderCell>Invoice</TableHeaderCell>
-              <TableHeaderCell>Client</TableHeaderCell>
-              <TableHeaderCell>Status</TableHeaderCell>
-              <TableHeaderCell>Issued</TableHeaderCell>
-              <TableHeaderCell numeric>Amount</TableHeaderCell>
+              <TableHeaderCell>{text.name}</TableHeaderCell>
+              <TableHeaderCell>{text.client}</TableHeaderCell>
+              <TableHeaderCell>{text.status}</TableHeaderCell>
+              <TableHeaderCell>{text.issued}</TableHeaderCell>
+              <TableHeaderCell numeric>{text.amount}</TableHeaderCell>
             </TableRow>
           </TableHead>
           <TableBody>

@@ -38,7 +38,9 @@ Work from the inside out. Each step has its own check.
 
 1. **Domain.** Add the rule to `domain/<context>/` with a unit test next to
    it (`*.test.ts`), e.g. "an invoice can be cancelled only before it is
-   paid". Throw a `DomainError` with a stable `code` when the rule is broken.
+   paid". Throw a `DomainError` with a code when the rule is broken: add the
+   code to `DomainErrorCode`, and its words to `refusals` in
+   `messages/en.json` (the typecheck fails until you do).
    Run `pnpm test`.
 2. **Use case.** Add a command or query to `application/<context>/`. Test it
    with `InMemoryInvoiceRepository` and fake ports, as
@@ -48,18 +50,22 @@ Work from the inside out. Each step has its own check.
    - for a read: `"use cache"`, `cacheTag`, `cacheLife`;
    - for a write: call `updateTag` after a success.
 4. **Server Action.** In `app/…/actions.ts`, check the input's shape with Zod
-   (`lib/validation`), call `server/`, and map `DomainError` codes to fields.
+   (`lib/validation`), call `server/`, map `DomainError` codes to
+   fields, and put refusals into words with `refusal()`.
 5. **UI.** Server Component page first; client components only for what's
    interactive. Use `@rensaar/ui` parts only. If one is missing, record a
    finding ([CLAUDE.md](../CLAUDE.md#library-findings)); don't build a
    lookalike.
-6. **States.**
+6. **Words.** Put every string a person reads in `messages/en.json`, then read
+   it as `messages.…`. For values use `fill()`, for counts `plural()`, and for
+   an element inside a sentence `<Sentence>` (`components/sentence.tsx`).
+7. **States.**
    - Add `loading.tsx`, `error.tsx` and `not-found.tsx` if it is a new route.
    - Put request-time reads inside `<Suspense>`.
    - Give skeletons the frame of what they stand in for.
-7. **Every width.** Check 360, 768 and 1280 px in both themes. A phone layout
+8. **Every width.** Check 360, 768 and 1280 px in both themes. A phone layout
    is designed, not squeezed.
-8. **Tests.** Add the flow to `e2e/`, and the page to `PAGES` in
+9. **Tests.** Add the flow to `e2e/`, and the page to `PAGES` in
    `e2e/pages.spec.ts`, which runs axe on it.
 
 ## Testing
@@ -68,6 +74,7 @@ Work from the inside out. Each step has its own check.
 | ------------ | ---------------- | -------------------------- | ---------------------------- |
 | Domain rules | Vitest           | `domain/**/*.test.ts`      | milliseconds, no browser     |
 | Use cases    | Vitest, fakes    | `application/**/*.test.ts` | milliseconds                 |
+| Messages     | Vitest           | `lib/**/*.test.ts`         | milliseconds                 |
 | Pages, flows | Playwright + axe | `e2e/*.spec.ts`            | a production build, 3 widths |
 
 The e2e server has three settings that a normal build never has:
@@ -97,6 +104,16 @@ pnpm exec playwright show-trace test-results/<test>/trace.zip
 Locally, Playwright reuses a server already on port 3200. Stop it after
 changing code, or the tests run against the old build.
 
+## Lint rules this app adds
+
+`pnpm lint` runs the Next.js and React rules, the layer boundaries
+([ARCHITECTURE.md](ARCHITECTURE.md#1-domain-driven-layers)) and these two:
+
+| Rule                    | Where                                    | Stops                                                                             | Doesn't see                                                                 |
+| ----------------------- | ---------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `rensaar/no-literals`   | every `.ts` and `.tsx` file except tests | a hex or `rgb()` colour, a px size, an arbitrary Tailwind value such as `p-[4px]` | `hwb()` (PLAN §8, finding 16)                                               |
+| `react/jsx-no-literals` | `.tsx` files in `app/` and `components/` | text between tags that isn't from the catalog                                     | text in props (`label="…"`), objects and `.ts` files: look for it in review |
+
 ## Upgrading
 
 - **`@rensaar/*`:** after each release, move the app to it on a branch:
@@ -120,6 +137,8 @@ changing code, or the tests run against the old build.
 | Build: "encountered URL data … outside of `<Suspense>`" | A `params`/`searchParams` read or a client URL hook in the shell. Move it into a Suspense boundary (see `app-sidebar.tsx`)    |
 | Lint: `no-restricted-imports` with a layer message      | An import points outward. Move the code to the right layer, or go through `server/`                                           |
 | Lint: `rensaar/no-literals`                             | A value from outside the design system (a hex, px, `-[...]` or an off-grid step). Use a theme utility; never silence the rule |
+| Lint: `react/jsx-no-literals`                           | Text written between tags. Move it to `messages/en.json` and read it through `lib/messages.ts`                                |
+| "No value for {…}"                                      | A message has a `{slot}` that the call to `fill()` or `<Sentence>` gave no value. The names must match                        |
 | Lint: `react-hooks/set-state-in-effect`                 | Derived state in an effect. React to the action's result in the action wrapper, or use `useSyncExternalStore`                 |
 | A page looks stale after a change                       | `pnpm start` serves the last build: rebuild. Data changes need `updateTag` in `server/`                                       |
 | e2e runs against old code                               | A server is still on port 3200. Stop it                                                                                       |

@@ -12,7 +12,7 @@ export function isInvoiceId(value: string): value is InvoiceId {
 
 export function invoiceId(value: string): InvoiceId {
   if (!isInvoiceId(value)) {
-    throw new DomainError("invalid-id", `"${value}" is not an invoice number.`);
+    throw new DomainError("invalid-id", { id: value });
   }
   return value;
 }
@@ -24,10 +24,6 @@ export function nextInvoiceId(
 ): InvoiceId {
   const match = last ? PATTERN.exec(last) : null;
   const n = match && Number(match[1]) === year ? Number(match[2]) + 1 : 1;
-  if (n > 9999)
-    throw new DomainError(
-      "numbering-exhausted",
-      `No invoice numbers left in ${String(year)}.`,
-    );
+  if (n > 9999) throw new DomainError("numbering-exhausted", { year });
   return `INV-${String(year)}-${String(n).padStart(4, "0")}` as InvoiceId;
 }

@@ -15,13 +15,14 @@ export function TableSkeleton({
   columns,
   rows = 5,
 }: {
+  /** Says that the table is loading. */
   label: string;
   columns: string[];
   rows?: number;
 }) {
   return (
     <div aria-busy="true">
-      <TableWrap label={`Loading ${label}`}>
+      <TableWrap label={label}>
         <Table>
           <TableHead>
             <TableRow>

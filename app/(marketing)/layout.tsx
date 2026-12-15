@@ -9,30 +9,34 @@ import {
   SiteNav,
   SiteNavLink,
 } from "@rensaar/ui/marketing";
+import { messages } from "@/lib/messages";
+
+const text = messages.landing;
+const nav = messages.nav;
 
 const SECTIONS = [
-  { href: "/#features", label: "Features" },
-  { href: "/#how-it-works", label: "How it works" },
-  { href: "/#details", label: "Details" },
+  { href: "/#features", label: text.features.name },
+  { href: "/#how-it-works", label: text.steps.name },
+  { href: "/#details", label: text.details.name },
 ] as const;
 
 const FOOTER: {
   title: string;
   links: readonly { href: Route; label: string }[];
 }[] = [
-  { title: "Product", links: SECTIONS },
+  { title: text.footer.product, links: SECTIONS },
   {
-    title: "Invoices",
+    title: nav.invoices,
     links: [
-      { href: "/invoices/new", label: "New invoice" },
-      { href: "/invoices", label: "All invoices" },
+      { href: "/invoices/new", label: nav.newInvoice },
+      { href: "/invoices", label: nav.allInvoices },
     ],
   },
   {
-    title: "App",
+    title: text.footer.app,
     links: [
-      { href: "/dashboard", label: "Dashboard" },
-      { href: "/settings", label: "Settings" },
+      { href: "/dashboard", label: nav.dashboard },
+      { href: "/settings", label: nav.settings },
     ],
   },
 ];
@@ -54,7 +58,7 @@ export default function MarketingLayout({ children }: LayoutProps<"/">) {
         }
         action={
           <Button asChild variant="primary" size="sm">
-            <Link href="/dashboard">Start invoicing</Link>
+            <Link href="/dashboard">{text.start}</Link>
           </Button>
         }
       >
@@ -73,8 +77,8 @@ export default function MarketingLayout({ children }: LayoutProps<"/">) {
             <Link href="/" />
           </SiteLogo>
         }
-        description="GST-ready invoices for freelancers, studios and small firms in India."
-        legal="© 2026 Rensaar Private Limited"
+        description={text.footer.description}
+        legal={text.footer.legal}
         legalLinks={<ThemeSwitch />}
       >
         {FOOTER.map((column) => (

@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Button, NoResultsArt, SystemPage } from "@rensaar/ui";
+import { messages } from "@/lib/messages";
 
-export const metadata: Metadata = { title: "Page not found" };
+const text = messages.states;
+
+export const metadata: Metadata = { title: text.pageNotFound };
 
 // Any URL that matches no route. Outside the App shell, like a 404 should be.
 export default function NotFound() {
@@ -11,19 +14,19 @@ export default function NotFound() {
       <SystemPage
         art={<NoResultsArt />}
         code="404"
-        title="Page not found"
+        title={text.pageNotFound}
         actions={
           <>
             <Button asChild variant="primary">
-              <Link href="/dashboard">Go to the dashboard</Link>
+              <Link href="/dashboard">{text.goToDashboard}</Link>
             </Button>
             <Button asChild>
-              <Link href="/">Go to the home page</Link>
+              <Link href="/">{text.goHome}</Link>
             </Button>
           </>
         }
       >
-        The address may be mistyped, or the page has moved.
+        {text.pageNotFoundDetail}
       </SystemPage>
     </main>
   );

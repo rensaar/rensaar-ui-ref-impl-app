@@ -39,7 +39,7 @@ most.
 | `invoice.ts`    | The `Invoice` entity (immutable) and its rules: a new invoice is a draft; only sent or overdue invoices can be paid; only drafts can be deleted (an issued invoice is a tax document); reminders only for money owed |
 | `invoice-id.ts` | `InvoiceId`, a branded value object (`INV-2026-0143`), and how the next number is chosen (restarts each year)                                                                                                        |
 | `money.ts`      | `Money` in whole paise, so sums never drift; the amount limits                                                                                                                                                       |
-| `errors.ts`     | `DomainError`: a rule was broken. `code` is stable for programs, `message` is for people                                                                                                                             |
+| `errors.ts`     | `DomainError`: a rule was broken. `code` says which and `values` about what; the words are in the catalog                                                                                                            |
 | `repository.ts` | `InvoiceRepository`, the interface the domain needs. The domain says what it needs; infrastructure provides it                                                                                                       |
 
 Rules live here and nowhere else. The UI asks the views (`canBePaid`,
@@ -82,9 +82,25 @@ it is ever imported into client code.
 - Server Actions (`app/(app)/invoices/actions.ts`):
   - check the shape of the input with Zod (`lib/validation`);
   - call `server/`;
-  - turn domain refusals into field errors.
+  - turn domain refusals into field errors, in words (`refusal()`).
 - Client components (`"use client"`) are only the interactive parts: the
   sidebar's current marker, the table's selection, the forms and dialogs.
+
+### `messages/` (the words)
+
+`messages/en.json` holds every word the app shows. `lib/messages.ts` is the
+only file that reads it:
+
+- `messages` for a fixed string, `fill()` for one with values, `plural()` for
+  one that depends on a count, and `pageTitle()` for a browser title;
+- `<Sentence>` (`components/sentence.tsx`) puts an element, such as a
+  `<code>`, inside a sentence that stays whole in the catalog.
+
+The domain has no words. It refuses with a code, and `refusal()` looks the
+code up. The map is typed by `DomainErrorCode`, so a new rule without words
+fails the typecheck. Words built into `@rensaar/ui` (the theme switch, the
+skip link) stay in the library. Client components import the catalog too, so
+it is part of the browser's JavaScript.
 
 ## 2. A request, end to end
 
@@ -100,7 +116,8 @@ it is ever imported into client code.
    as "refused".
 6. Saved invoices go to the repository; `updateTag("invoices")` expires every
    cached read.
-7. The action returns `{ done, refused }`. The table shows a toast: success,
+7. The action returns `{ done, refused }`, with each refusal in words. The
+   table shows a toast: success,
    or a warning that gives the domain's reason.
 8. Next.js re-renders the page with fresh data, which replaces the optimistic
    state. The dashboard's figures are fresh on the next visit.

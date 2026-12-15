@@ -84,16 +84,16 @@ with `pnpm exec playwright install chromium`.
 
 ## Scripts
 
-| Script           | What it does                                                                                               |
-| ---------------- | ---------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`       | Dev server with Turbopack                                                                                  |
-| `pnpm build`     | Production build                                                                                           |
-| `pnpm start`     | Serve the production build                                                                                 |
-| `pnpm lint`      | ESLint: Next.js and React Compiler rules, the layer boundaries, and design-system values only; no warnings |
-| `pnpm typecheck` | Generate route types (`next typegen`), then `tsc --noEmit`                                                 |
-| `pnpm test`      | Vitest: domain rules and use cases, no browser                                                             |
-| `pnpm test:e2e`  | Playwright and axe against a production build, three widths, two themes                                    |
-| `pnpm format`    | Prettier, write (`format:check` only checks)                                                               |
+| Script           | What it does                                                                                                                |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`       | Dev server with Turbopack                                                                                                   |
+| `pnpm build`     | Production build                                                                                                            |
+| `pnpm start`     | Serve the production build                                                                                                  |
+| `pnpm lint`      | ESLint: Next.js and React Compiler rules, the layer boundaries, design-system values only, and no literal text; no warnings |
+| `pnpm typecheck` | Generate route types (`next typegen`), then `tsc --noEmit`                                                                  |
+| `pnpm test`      | Vitest: domain rules, use cases and the message helpers, no browser                                                         |
+| `pnpm test:e2e`  | Playwright and axe against a production build, three widths, two themes                                                     |
+| `pnpm format`    | Prettier, write (`format:check` only checks)                                                                                |
 
 ## What's in it
 
@@ -125,7 +125,8 @@ infrastructure/  Adapters: the in-memory repository, the console notifier, the s
 server/          The composition root: wires use cases to adapters and to Next.js caching. Server-only.
 app/             Next.js routes: pages, layouts, loading/error/not-found, Server Actions.
 components/      The app's own compositions of @rensaar/ui parts (sidebar, tables, forms).
-lib/             UI helpers: URL state, formatting, Zod schemas for form input.
+lib/             UI helpers: messages, URL state, formatting, Zod schemas for form input.
+messages/        Every word the app shows, in one catalog per language (en.json).
 e2e/             Playwright specs.
 docs/            ARCHITECTURE.md, DEVELOPMENT.md, PLAN.md.
 ```

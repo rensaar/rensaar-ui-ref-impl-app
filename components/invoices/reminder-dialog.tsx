@@ -21,6 +21,9 @@ import {
 } from "@rensaar/ui";
 import { Send } from "lucide-react";
 import { sendReminder, type ReminderState } from "@/app/(app)/invoices/actions";
+import { fill, messages } from "@/lib/messages";
+
+const text = messages.reminder;
 
 const idle: ReminderState = { status: "idle" };
 
@@ -52,45 +55,36 @@ export function ReminderDialog({ id, client }: { id: string; client: string }) {
         <DialogTrigger asChild>
           <Button>
             <Icon icon={Send} />
-            Send reminder
+            {text.send}
           </Button>
         </DialogTrigger>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>
-              Remind {client} about {id}
-            </DialogTitle>
-            <DialogDescription>
-              The client receives a copy of the invoice by email, with your
-              message.
-            </DialogDescription>
+            <DialogTitle>{fill(text.title, { client, id })}</DialogTitle>
+            <DialogDescription>{text.detail}</DialogDescription>
           </DialogHeader>
           <form action={formAction} noValidate>
             <DialogBody>
               <input type="hidden" name="id" value={id} />
               {errors.form ? (
-                <Alert
-                  tone="danger"
-                  title="The reminder was not sent"
-                  role="alert"
-                >
+                <Alert tone="danger" title={text.notSent} role="alert">
                   {errors.form}
                 </Alert>
               ) : null}
-              <Field label="Send to" required error={errors.email}>
+              <Field label={text.email} required error={errors.email}>
                 <Input
                   name="email"
                   type="email"
                   autoComplete="email"
                   defaultValue={fields.email}
-                  placeholder="accounts@example.com"
+                  placeholder={text.emailExample}
                 />
               </Field>
               <Field
-                label="Message"
+                label={text.message}
                 required
                 error={errors.message}
-                help="Say what is due and by when."
+                help={text.messageHelp}
               >
                 <Textarea
                   name="message"
@@ -101,10 +95,10 @@ export function ReminderDialog({ id, client }: { id: string; client: string }) {
             </DialogBody>
             <DialogActions>
               <DialogClose asChild>
-                <Button type="button">Cancel</Button>
+                <Button type="button">{text.cancel}</Button>
               </DialogClose>
               <Button type="submit" variant="primary" loading={pending}>
-                Send reminder
+                {text.send}
               </Button>
             </DialogActions>
           </form>
@@ -112,7 +106,7 @@ export function ReminderDialog({ id, client }: { id: string; client: string }) {
       </Dialog>
       {state.status === "sent" ? (
         <Toast key={state.at} tone="success" defaultOpen description={state.to}>
-          Reminder sent
+          {text.sent}
         </Toast>
       ) : null}
     </>

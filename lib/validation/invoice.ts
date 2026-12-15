@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { messages } from "@/lib/messages";
 
 // Shared by the forms (for their types and field names) and the Server
 // Actions (which validate every submission: input from a browser is
@@ -16,31 +17,28 @@ function rupees(value: unknown): unknown {
   return cleaned === "" ? undefined : Number(cleaned);
 }
 
-const isoDate = z.iso.date("Choose a date.");
+const text = messages.newInvoice.errors;
+const isoDate = z.iso.date(text.date);
 
 export const newInvoiceSchema = z
   .object({
-    client: z.string({ error: "Choose a client." }).min(1, "Choose a client."),
+    client: z.string({ error: text.client }).min(1, text.client),
     project: z
       .string()
       .trim()
-      .min(3, "Name the project in at least 3 characters.")
-      .max(80, "Keep the project name under 80 characters."),
-    description: z
-      .string()
-      .trim()
-      .max(500, "Keep the description under 500 characters.")
-      .optional(),
+      .min(3, text.projectShort)
+      .max(80, text.projectLong),
+    description: z.string().trim().max(500, text.descriptionLong).optional(),
     amount: z.preprocess(
       rupees,
       z
-        .number({ error: "Enter the amount in rupees, like 4,82,500." })
-        .positive("The amount must be more than zero."),
+        .number({ error: text.amount })
+        .positive(messages.refusals["amount-not-positive"]),
     ),
-    gstRate: z.enum(["0", "5", "12", "18"], { error: "Choose a GST rate." }),
-    supply: z.enum(["intra", "inter"], { error: "Choose the type of supply." }),
+    gstRate: z.enum(["0", "5", "12", "18"], { error: text.gstRate }),
+    supply: z.enum(["intra", "inter"], { error: text.supply }),
     billing: z.enum(["milestone", "monthly", "one-off"], {
-      error: "Choose how this is billed.",
+      error: text.billing,
     }),
     due: isoDate,
     periodStart: isoDate,
@@ -52,7 +50,7 @@ export const newInvoiceSchema = z
   })
   .refine((v) => v.periodEnd >= v.periodStart, {
     path: ["periodEnd"],
-    error: "The period ends before it starts.",
+    error: text.periodEnd,
   });
 
 export type NewInvoice = z.infer<typeof newInvoiceSchema>;
@@ -60,12 +58,12 @@ export type NewInvoiceField = keyof NewInvoice;
 
 export const reminderSchema = z.object({
   id: z.string().max(20),
-  email: z.email("Enter an email address, like accounts@example.com."),
+  email: z.email(messages.reminder.errors.email),
   message: z
     .string()
     .trim()
-    .min(10, "Write at least 10 characters.")
-    .max(500, "Keep the message under 500 characters."),
+    .min(10, messages.reminder.errors.messageShort)
+    .max(500, messages.reminder.errors.messageLong),
 });
 
 export type FieldErrors<K extends string> = Partial<Record<K, string>>;

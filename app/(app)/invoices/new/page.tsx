@@ -3,9 +3,12 @@ import { Suspense } from "react";
 import { Skeleton } from "@rensaar/ui";
 import { NewInvoiceForm } from "@/components/invoices/new-invoice-form";
 import { Page } from "@/components/page";
+import { messages } from "@/lib/messages";
 import { getClientNames } from "@/server/invoicing";
 
-export const metadata: Metadata = { title: "New invoice" };
+const nav = messages.nav;
+
+export const metadata: Metadata = { title: nav.newInvoice };
 
 async function Form() {
   const clients = await getClientNames();
@@ -14,7 +17,10 @@ async function Form() {
 
 export default function NewInvoicePage() {
   return (
-    <Page title="New invoice" parent={{ href: "/invoices", label: "Invoices" }}>
+    <Page
+      title={nav.newInvoice}
+      parent={{ href: "/invoices", label: nav.invoices }}
+    >
       <Suspense fallback={<FormSkeleton />}>
         <Form />
       </Suspense>
