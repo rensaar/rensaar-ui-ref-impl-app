@@ -33,7 +33,7 @@ in `node_modules/next/dist/docs`.
 | TypeScript               | 6.0.3                                                              | TS 7 is out, but Next.js still needs TypeScript's JS API; same as the library                 |
 | Zod                      | 4.6.7                                                              | Server Action validation                                                                      |
 | `@rensaar/eslint-config` | `^2.0.0`                                                           | dev only: design-system values, no literals                                                   |
-| ESLint                   | 10 + `eslint-config-next` 16.5.1                                   | core-web-vitals and TypeScript configs (includes `jsx-a11y`)                                  |
+| ESLint                   | 10 + `eslint-config-next` 16.5.1                                   | core-web-vitals and TypeScript configs (includes `jsx-a11y`); no literal text in JSX          |
 | Prettier                 | 3.10.2                                                             |                                                                                               |
 | Playwright               | 1.66.0 + `@axe-core/playwright` 4.14.1 + `@next/playwright` 16.5.1 | e2e, axe, instant-navigation checks                                                           |
 | Node / pnpm              | 26 / 12.5.1                                                        | same as the library                                                                           |
@@ -186,7 +186,8 @@ app/
       [id]/page.tsx  not-found.tsx  error.tsx
     settings/page.tsx
 components/                compositions of @rensaar/ui (sidebar, figures, invoice list and table)
-lib/                       Zod validation, URL search params, formatting
+lib/                       messages, Zod validation, URL search params, formatting
+messages/en.json           every word the app shows
 e2e/                       Playwright specs (pages, states, flows) with axe
 .github/workflows/ci.yml  .npmrc  .nvmrc
 README.md  CLAUDE.md  AGENTS.md  docs/ (PLAN, ARCHITECTURE, DEVELOPMENT)
@@ -217,7 +218,8 @@ the workarounds.
 
 Findings 1 to 12 are from version 1 and keep its names (`Nav`,
 `MultiCombobox`, `EmptyState` for a 404); none is open. 13 to 15 are from the
-move to 2.0.0 (15 Dec 2026) and are not yet reported on `rensaar-ui`.
+move to 2.0.0 (15 Dec 2026), 16 from the text catalog (16 Dec 2026); they are
+not yet reported on `rensaar-ui`.
 
 **Status (13 Dec 2026):** `@rensaar/ui` 1.1.0 fixed 1, 2, 3, 5 and 6; 1.1.1
 finished 9 (1.1.0 only stopped the drawn box taking the click: the input was
@@ -247,6 +249,7 @@ shipped in 1.5.0 as `SkipLink`, which the marketing layout now starts with.
 | 13  | `SiteNav` sits 32px further in than the page from 1280px up (brand at 72px, sections at 40px): its `max-w-marketing` box includes its own padding; `Section`, `Hero` and `SiteFooter` pad outside it. No workaround.                                                                                                     | bug       | open             |
 | 14  | `Combobox`: typing until one option is left and pressing Enter closes the list and chooses nothing; the text stays until the field loses focus, then clears. Arrow then Enter works, as documented. Should a single match, or the first, be highlighted? Same in version 1.                                              | DS call   | open             |
 | 15  | `BulkBar` with two actions doesn't fit 360px: the close button wraps to a second row of its own. The app hides the actions' icons and counts on phones.                                                                                                                                                                  | bug       | open             |
+| 16  | `rensaar/no-literals` reads a link such as `href="#add-client"` as a colour, because `#add` is followed by a word boundary; a `(?![\w-])` lookahead fixes it. It also misses `hwb()`. No workaround: the app has neither.                                                                                                | bug       | open             |
 
 Also for the library, not app-facing: `ci.yml` uses action tags while
 `release.yml` pins SHAs (added to issue #2).
