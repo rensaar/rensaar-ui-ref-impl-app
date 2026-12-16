@@ -24,9 +24,10 @@ async function InvoiceList({
   searchParams: PageProps<"/invoices">["searchParams"];
 }) {
   const params = await searchParams;
-  maybeFail(typeof params.fault === "string" ? params.fault : undefined);
   const query = parseInvoiceQuery(params);
   const page = await getInvoicePage(query);
+  // After the read, so the read is cached before an injected fault throws.
+  maybeFail(typeof params.fault === "string" ? params.fault : undefined);
   const shown = { ...query, page: page.page };
   return (
     <>
