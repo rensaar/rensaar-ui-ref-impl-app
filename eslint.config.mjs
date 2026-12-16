@@ -1,7 +1,7 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
-import { app } from "@rensaar/eslint-config";
+import { app, css } from "@rensaar/eslint-config";
 
 // The layers of the domain-driven design, enforced. Dependencies point inward:
 // app → server → application → domain; infrastructure implements the
@@ -20,8 +20,10 @@ const layer = (files, forbidden, why) => ({
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Colours, sizes and the rest come from the design system's tokens only.
+  // Colours, sizes and the rest come from the design system's tokens only, in
+  // the code and in the CSS.
   app(),
+  css(),
   // Every word a person reads comes from the catalog, messages/en.json, through
   // lib/messages.ts. This finds text between tags; props are not checked, since
   // the rule can't tell a label from a class name, so reviews look for those.
