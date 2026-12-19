@@ -131,12 +131,13 @@ changing code, or the tests run against the old build.
 ## Lint rules this app adds
 
 `pnpm lint` runs the Next.js and React rules, the layer boundaries
-([ARCHITECTURE.md](ARCHITECTURE.md#1-domain-driven-layers)) and these two:
+([ARCHITECTURE.md](ARCHITECTURE.md#1-domain-driven-layers)) and these three:
 
-| Rule                    | Where                                    | Stops                                                                             | Doesn't see                                                                 |
-| ----------------------- | ---------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `rensaar/no-literals`   | every `.ts` and `.tsx` file except tests | a hex or `rgb()` colour, a px size, an arbitrary Tailwind value such as `p-[4px]` | a named colour, such as `red`                                               |
-| `react/jsx-no-literals` | `.tsx` files in `app/` and `components/` | text between tags that isn't from the catalog                                     | text in props (`label="…"`), objects and `.ts` files: look for it in review |
+| Rule                         | Where                                    | Stops                                                                             | Doesn't see                                                                 |
+| ---------------------------- | ---------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `rensaar/no-literals`        | every `.ts` and `.tsx` file except tests | a hex or `rgb()` colour, a px size, an arbitrary Tailwind value such as `p-[4px]` | a named colour, such as `red`                                               |
+| `rensaar/no-unknown-classes` | `.tsx` files except tests                | a class the theme does not have, such as a misspelt one                           | a class kept in a constant outside `cn()` and `cva()`                       |
+| `react/jsx-no-literals`      | `.tsx` files in `app/` and `components/` | text between tags that isn't from the catalog                                     | text in props (`label="…"`), objects and `.ts` files: look for it in review |
 
 ## Upgrading
 
