@@ -19,9 +19,14 @@ you use a Next.js API.
   for print, decks and documents. Never use it for this app.
 - **Precedence:** Rensaar Web Design System > `@rensaar/tokens` >
   `@rensaar/ui` > this repo's docs > your own judgement.
-- Build from `@rensaar/ui` components. If one is missing or doesn't fit,
-  don't build a lookalike here. Record a finding (below) and fix it in
-  `rensaar-ui`.
+- Build from `@rensaar/ui` components, and never build a lookalike of one. If
+  a part is missing or doesn't fit, ask whether an unrelated product could use
+  it unchanged:
+  - **Yes:** it belongs in the library. Record a finding (below) and fix it in
+    `rensaar-ui`.
+  - **No, it knows about this product:** it belongs to this app, in
+    `components/`, built from `@rensaar/ui`
+    ([why](https://github.com/rensaar/rensaar-ui/blob/main/docs/adr/0024-app-components-live-in-the-app.md)).
 
 ## Rules
 

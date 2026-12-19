@@ -79,6 +79,10 @@ it is ever imported into client code.
 ### `app/` and `components/` (the interface)
 
 - Pages are Server Components. They call `server/` and render views.
+- `components/` holds the app's own components, built from `@rensaar/ui`: the
+  ones that know what an invoice or a project is. A part that an unrelated
+  product could use unchanged belongs in the library instead
+  ([ADR 0024](https://github.com/rensaar/rensaar-ui/blob/main/docs/adr/0024-app-components-live-in-the-app.md)).
 - Server Actions (`app/(app)/invoices/actions.ts`):
   - check the shape of the input with Zod (`lib/validation`);
   - call `server/`;

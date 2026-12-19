@@ -53,9 +53,9 @@ Work from the inside out. Each step has its own check.
    (`lib/validation`), call `server/`, map `DomainError` codes to
    fields, and put refusals into words with `refusal()`.
 5. **UI.** Server Component page first; client components only for what's
-   interactive. Use `@rensaar/ui` parts only. If one is missing, record a
-   finding ([CLAUDE.md](../CLAUDE.md#library-findings)); don't build a
-   lookalike.
+   interactive. Build it from `@rensaar/ui` parts, never a lookalike of
+   one. If a part is missing that any product could use, record a finding
+   ([CLAUDE.md](../CLAUDE.md#library-findings)).
 6. **Words.** Put every string a person reads in `messages/en.json`, then read
    it as `messages.…`. For values use `fill()`, for counts `plural()`, and for
    an element inside a sentence `<Sentence>` (`components/sentence.tsx`).
