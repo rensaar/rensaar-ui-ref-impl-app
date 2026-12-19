@@ -1,7 +1,7 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
-import { app, css } from "@rensaar/eslint-config";
+import { app, classes, css } from "@rensaar/eslint-config";
 
 // The layers of the domain-driven design, enforced. Dependencies point inward:
 // app → server → application → domain; infrastructure implements the
@@ -24,6 +24,8 @@ const eslintConfig = defineConfig([
   // the code and in the CSS.
   app(),
   css(),
+  // Tailwind writes no CSS for a class the theme does not have, and says nothing.
+  classes({ root: import.meta.dirname, theme: "app/globals.css" }),
   // Every word a person reads comes from the catalog, messages/en.json, through
   // lib/messages.ts. This finds text between tags; props are not checked, since
   // the rule can't tell a label from a class name, so reviews look for those.

@@ -3,7 +3,7 @@
 Status: **agreed 13 Dec 2026**, with the recommended choices in §9 (1–3).
 **Moved to the 2.0.0 packages and the Rensaar Web Design System on 15 Dec
 2026** (issue #11), to 2.0.1 on 16 Dec 2026 and to 2.2.0 (design system 3.29) the
-same day; §1 to §5 describe the app as it is now.
+same day, and to 3.6.0 (design system 3.49) on 19 Dec 2026; §1 to §5 describe the app as it is now.
 
 ## 1. What this app is for
 
@@ -23,21 +23,21 @@ in `node_modules/next/dist/docs`.
 
 ## 2. Stack (versions checked on 13 Dec 2026)
 
-| Piece                    | Version                                                            | Note                                                                                          |
-| ------------------------ | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| Next.js                  | 16.5.1                                                             | App Router, Turbopack, `cacheComponents`, `partialPrefetching`, `typedRoutes`, React Compiler |
-| React                    | 19.3.1                                                             |                                                                                               |
-| `@rensaar/ui`            | `^2.2.0`                                                           | from GitHub Packages, never a workspace link or `file:` path                                  |
-| `@rensaar/tokens`        | `^2.2.0`                                                           | same                                                                                          |
-| Tailwind CSS             | 4.3.5 + `@tailwindcss/turbopack`                                   | Next 16.5's default (see §8, a README fix)                                                    |
-| `lucide-react`           | the library's version                                              | the icons `SidebarLink` and `EmptyState` take (see §8)                                        |
-| TypeScript               | 6.0.3                                                              | TS 7 is out, but Next.js still needs TypeScript's JS API; same as the library                 |
-| Zod                      | 4.6.7                                                              | Server Action validation                                                                      |
-| `@rensaar/eslint-config` | `^2.1.0`                                                           | dev only: design-system values, no literals, in code (`app()`) and CSS (`css()`)              |
-| ESLint                   | 10 + `eslint-config-next` 16.5.1                                   | core-web-vitals and TypeScript configs (includes `jsx-a11y`); no literal text in JSX          |
-| Prettier                 | 3.10.2                                                             |                                                                                               |
-| Playwright               | 1.66.0 + `@axe-core/playwright` 4.14.1 + `@next/playwright` 16.5.1 | e2e, axe, instant-navigation checks                                                           |
-| Node / pnpm              | 26 / 12.5.1                                                        | same as the library                                                                           |
+| Piece                    | Version                                                            | Note                                                                                                                   |
+| ------------------------ | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Next.js                  | 16.5.1                                                             | App Router, Turbopack, `cacheComponents`, `partialPrefetching`, `typedRoutes`, React Compiler                          |
+| React                    | 19.3.1                                                             |                                                                                                                        |
+| `@rensaar/ui`            | `^3.6.0`                                                           | from GitHub Packages, never a workspace link or `file:` path                                                           |
+| `@rensaar/tokens`        | `^2.4.5`                                                           | same                                                                                                                   |
+| Tailwind CSS             | 4.3.5 + `@tailwindcss/turbopack`                                   | Next 16.5's default (see §8, a README fix)                                                                             |
+| `lucide-react`           | the library's version                                              | the icons `SidebarLink` and `EmptyState` take (see §8)                                                                 |
+| TypeScript               | 6.0.3                                                              | TS 7 is out, but Next.js still needs TypeScript's JS API; same as the library                                          |
+| Zod                      | 4.6.7                                                              | Server Action validation                                                                                               |
+| `@rensaar/eslint-config` | `^2.2.0`                                                           | dev only: design-system values, no literals, in code (`app()`) and CSS (`css()`), and no unknown classes (`classes()`) |
+| ESLint                   | 10 + `eslint-config-next` 16.5.1                                   | core-web-vitals and TypeScript configs (includes `jsx-a11y`); no literal text in JSX                                   |
+| Prettier                 | 3.10.2                                                             |                                                                                                                        |
+| Playwright               | 1.66.0 + `@axe-core/playwright` 4.14.1 + `@next/playwright` 16.5.1 | e2e, axe, instant-navigation checks                                                                                    |
+| Node / pnpm              | 26 / 12.5.1                                                        | same as the library                                                                                                    |
 
 No other runtime dependencies: no state library, no form library, no data
 fetching library. The point is to show what the platform and `@rensaar/ui`
